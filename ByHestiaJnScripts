@@ -1,2046 +1,403 @@
---!nonstrict
---[[
-	BELLA HUB
-	Temas: Premium Dark, Brasil, Estados Unidos (trocam ao vivo)
-	Idiomas: PT-BR / EN-US (trocam ao vivo)
-	Tamanho: automático (mobile menor, PC maior) ou manual na aba UI Personalizada
-	Atalho: RightShift (PC) ou botão "B" flutuante (mobile) para ocultar/mostrar
-]]
+--// Aviso "Script Atualizando..." com Discord
+--// Janela arrastável, botão X, PT-BR/EN, animações e cleanup
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-local CoreGui = game:GetService("CoreGui")
-local Workspace = game:GetService("Workspace")
 
-local LocalPlayer = Players.LocalPlayer
-local GUI_NAME = "BellaHub"
+local DISCORD_LINK = "https://discord.gg/NAKQQaut7"
 
-local BASE_WIDTH, BASE_HEIGHT = 720, 460
-local TOPBAR_HEIGHT, SIDEBAR_WIDTH = 50, 170
-
---------------------------------------------------------------------
--- TEMAS
---------------------------------------------------------------------
-local Themes = {
-	premium = {
-		Colors = {
-			Background = Color3.fromRGB(9, 9, 11),
-			Sidebar = Color3.fromRGB(13, 13, 16),
-			Card = Color3.fromRGB(20, 20, 24),
-			CardHover = Color3.fromRGB(30, 30, 36),
-			Stroke = Color3.fromRGB(42, 42, 50),
-			Text = Color3.fromRGB(255, 255, 255),
-			SubText = Color3.fromRGB(150, 150, 160),
-			Accent = Color3.fromRGB(255, 255, 255),
-			AccentText = Color3.fromRGB(0, 0, 0),
-			Accent2 = Color3.fromRGB(190, 190, 200),
-			Brand = Color3.fromRGB(150, 150, 160),
-		},
-		Gradient = {
-			Color3.fromRGB(255, 255, 255),
-			Color3.fromRGB(90, 90, 100),
-			Color3.fromRGB(255, 255, 255),
-			Color3.fromRGB(90, 90, 100),
-			Color3.fromRGB(255, 255, 255),
-		},
-	},
-	brasil = {
-		Colors = {
-			Background = Color3.fromRGB(3, 20, 11),
-			Sidebar = Color3.fromRGB(5, 28, 15),
-			Card = Color3.fromRGB(9, 40, 22),
-			CardHover = Color3.fromRGB(14, 58, 31),
-			Stroke = Color3.fromRGB(24, 100, 52),
-			Text = Color3.fromRGB(255, 255, 255),
-			SubText = Color3.fromRGB(160, 210, 175),
-			Accent = Color3.fromRGB(255, 223, 0),
-			AccentText = Color3.fromRGB(0, 48, 20),
-			Accent2 = Color3.fromRGB(40, 200, 95),
-			Brand = Color3.fromRGB(255, 223, 0),
-		},
-		Gradient = {
-			Color3.fromRGB(0, 156, 59),
-			Color3.fromRGB(255, 223, 0),
-			Color3.fromRGB(0, 39, 118),
-			Color3.fromRGB(255, 223, 0),
-			Color3.fromRGB(0, 156, 59),
-		},
-	},
-	usa = {
-		Colors = {
-			Background = Color3.fromRGB(7, 11, 28),
-			Sidebar = Color3.fromRGB(10, 16, 40),
-			Card = Color3.fromRGB(15, 24, 58),
-			CardHover = Color3.fromRGB(23, 36, 84),
-			Stroke = Color3.fromRGB(48, 66, 130),
-			Text = Color3.fromRGB(255, 255, 255),
-			SubText = Color3.fromRGB(165, 178, 220),
-			Accent = Color3.fromRGB(225, 40, 62),
-			AccentText = Color3.fromRGB(255, 255, 255),
-			Accent2 = Color3.fromRGB(110, 150, 255),
-			Brand = Color3.fromRGB(225, 40, 62),
-		},
-		Gradient = {
-			Color3.fromRGB(191, 10, 48),
-			Color3.fromRGB(255, 255, 255),
-			Color3.fromRGB(10, 49, 97),
-			Color3.fromRGB(255, 255, 255),
-			Color3.fromRGB(191, 10, 48),
-		},
-	},
-}
-local ThemeOrder = { "premium", "brasil", "usa" }
-
--- Tabela viva: sempre contém as cores do tema ativo
-local Theme = table.clone(Themes.premium.Colors)
-local currentTheme = "premium"
-
-local StatusColors = {
-	SUCCESS = Color3.fromRGB(80, 220, 120),
-	ERROR = Color3.fromRGB(235, 80, 80),
-	WARNING = Color3.fromRGB(240, 190, 70),
-	INFO = Color3.fromRGB(255, 255, 255),
-}
-
---------------------------------------------------------------------
--- LOCALIZAÇÃO CENTRALIZADA
---------------------------------------------------------------------
+-- Localização centralizada
 local Localization = {
 	["pt-BR"] = {
-		PaidScripts = "Scripts Pagos",
-		FreeScripts = "Scripts Grátis",
-		CustomUI = "UI Personalizada",
-		PaidDesc = "Scripts premium organizados por jogo.",
-		FreeDesc = "Scripts de terceiros. Use por sua conta e risco.",
-		CustomDesc = "Personalize o tema e o tamanho da interface.",
-		Execute = "Executar Script",
-		Running = "Executando...",
-		SearchPlaceholder = "Buscar script...",
-		NoResults = "Nenhum script encontrado.",
-		TagPaid = "PREMIUM",
-		TagFree = "GRÁTIS",
-		Cat_TSB = "TSB",
-		Cat_JJS = "JJS",
-		Cat_MM2 = "MM2",
-		Cat_Universal = "Universal",
-		Game_StealAnEgg = "Steal a Egg",
-		Game_TSB = "The Strongest Battlegrounds",
-		Game_JJS = "Jujutsu Shenanigans",
-		Game_MM2 = "Murder Mystery 2",
-		Game_Universal = "Universal",
-		ThemesTitle = "TEMAS",
-		Theme_premium = "Premium Dark",
-		Theme_premium_desc = "Preto e branco elegante com borda luminosa animada.",
-		Theme_brasil = "Brasil",
-		Theme_brasil_desc = "Verde e amarelo com a bandeira do Brasil.",
-		Theme_usa = "Estados Unidos",
-		Theme_usa_desc = "Vermelho, branco e azul com a bandeira dos EUA.",
-		Apply = "Aplicar",
-		Active = "Ativo",
-		SizeTitle = "TAMANHO DA INTERFACE",
-		Size_auto = "Automático",
-		Size_mobile = "Mobile",
-		Size_pc = "PC",
-		NotifRunning = "Executando",
-		NotifRunningDesc = "Carregando {name}...",
-		NotifSuccess = "Sucesso",
-		NotifSuccessDesc = "{name} foi carregado e iniciado.",
-		NotifError = "Erro",
-		NotifErrorFetch = "Não foi possível baixar {name}. Verifique a conexão e o executor.",
-		NotifErrorCompile = "O código de {name} não pôde ser compilado.",
-		NotifErrorRun = "{name} falhou durante a execução.",
-		NotifLanguage = "Idioma",
-		NotifLanguageDesc = "Idioma alterado para Português (Brasil).",
-		NotifTheme = "Tema",
-		NotifThemeDesc = "Tema {name} aplicado.",
-		NotifSize = "Tamanho",
-		NotifSizeDesc = "Modo {name} ativado.",
-		NotifWelcome = "Bem-vindo ao Bella Hub",
-		NotifWelcomeDesc = "Use o botão B ou RightShift para ocultar e mostrar.",
+		Title = "Script Atualizando...",
+		Subtitle = "Entre no Discord para mais informações",
+		Copy = "Copiar",
+		Copied = "Link copiado!",
+		CopyFail = "Copie o link manualmente.",
+		Close = "Fechar",
 	},
 	["en-US"] = {
-		PaidScripts = "Paid Scripts",
-		FreeScripts = "Free Scripts",
-		CustomUI = "Custom UI",
-		PaidDesc = "Premium scripts organized by game.",
-		FreeDesc = "Third-party scripts. Use at your own risk.",
-		CustomDesc = "Customize the theme and the interface size.",
-		Execute = "Execute Script",
-		Running = "Executing...",
-		SearchPlaceholder = "Search script...",
-		NoResults = "No scripts found.",
-		TagPaid = "PREMIUM",
-		TagFree = "FREE",
-		Cat_TSB = "TSB",
-		Cat_JJS = "JJS",
-		Cat_MM2 = "MM2",
-		Cat_Universal = "Universal",
-		Game_StealAnEgg = "Steal a Egg",
-		Game_TSB = "The Strongest Battlegrounds",
-		Game_JJS = "Jujutsu Shenanigans",
-		Game_MM2 = "Murder Mystery 2",
-		Game_Universal = "Universal",
-		ThemesTitle = "THEMES",
-		Theme_premium = "Premium Dark",
-		Theme_premium_desc = "Elegant black and white with an animated glowing border.",
-		Theme_brasil = "Brazil",
-		Theme_brasil_desc = "Green and yellow with the flag of Brazil.",
-		Theme_usa = "United States",
-		Theme_usa_desc = "Red, white and blue with the flag of the USA.",
-		Apply = "Apply",
-		Active = "Active",
-		SizeTitle = "INTERFACE SIZE",
-		Size_auto = "Auto",
-		Size_mobile = "Mobile",
-		Size_pc = "PC",
-		NotifRunning = "Executing",
-		NotifRunningDesc = "Loading {name}...",
-		NotifSuccess = "Success",
-		NotifSuccessDesc = "{name} was loaded and started.",
-		NotifError = "Error",
-		NotifErrorFetch = "Could not download {name}. Check your connection and executor.",
-		NotifErrorCompile = "The code of {name} could not be compiled.",
-		NotifErrorRun = "{name} failed while running.",
-		NotifLanguage = "Language",
-		NotifLanguageDesc = "Language changed to English (US).",
-		NotifTheme = "Theme",
-		NotifThemeDesc = "{name} theme applied.",
-		NotifSize = "Size",
-		NotifSizeDesc = "{name} mode enabled.",
-		NotifWelcome = "Welcome to Bella Hub",
-		NotifWelcomeDesc = "Use the B button or RightShift to hide and show.",
+		Title = "Script Updating...",
+		Subtitle = "Join our Discord for more information",
+		Copy = "Copy",
+		Copied = "Link copied!",
+		CopyFail = "Please copy the link manually.",
+		Close = "Close",
 	},
 }
 
 local currentLanguage = "pt-BR"
-
-local function L(key: string, vars: { [string]: any }?): string
-	local text = (Localization[currentLanguage] and Localization[currentLanguage][key])
-		or Localization["en-US"][key]
-		or key
-	if vars then
-		text = (string.gsub(text, "{(%w+)}", function(name)
-			return tostring(vars[name] or "")
-		end))
-	end
-	return text
+local function T(key)
+	return Localization[currentLanguage][key] or key
 end
 
---------------------------------------------------------------------
--- DADOS DOS SCRIPTS
---------------------------------------------------------------------
-local PaidScripts = {
-	{
-		Id = "lennon",
-		Name = "Lennon",
-		GameKey = "Game_StealAnEgg",
-		Url = "https://raw.githubusercontent.com/lennonxscripts/lennonhubv4/refs/heads/main/stealanegg",
-	},
-	{
-		Id = "miranda",
-		Name = "Miranda",
-		GameKey = "Game_StealAnEgg",
-		Url = "https://raw.githubusercontent.com/miirandahub/loader/refs/heads/main/stealeggies",
-	},
-}
+-- Cores
+local BLURPLE = Color3.fromRGB(88, 101, 242)
+local BG = Color3.fromRGB(24, 25, 31)
+local CARD = Color3.fromRGB(35, 37, 46)
+local TEXT = Color3.fromRGB(255, 255, 255)
+local MUTED = Color3.fromRGB(165, 170, 185)
 
-local Categories = {
-	{ Id = "TSB", LabelKey = "Cat_TSB", GameKey = "Game_TSB", Width = 56 },
-	{ Id = "JJS", LabelKey = "Cat_JJS", GameKey = "Game_JJS", Width = 56 },
-	{ Id = "MM2", LabelKey = "Cat_MM2", GameKey = "Game_MM2", Width = 56 },
-	{ Id = "Universal", LabelKey = "Cat_Universal", GameKey = "Game_Universal", Width = 92 },
-}
-
-local FreeScripts = {
-	{
-		Id = "kittyware",
-		Name = "Kitty Ware",
-		Category = "TSB",
-		GameKey = "Game_TSB",
-		-- Discord do autor: discord.gg/ebKdZTmvrR
-		Url = "https://raw.githubusercontent.com/0mam0ri/KittyWare/refs/heads/main/obf.lua",
-	},
-	{
-		Id = "kamui",
-		Name = "Kamui Custom Dash",
-		Category = "TSB",
-		GameKey = "Game_TSB",
-		Url = "https://api.jnkie.com/api/v1/luascripts/public/bd4d4dab8e75f0888883bcbd48246c23037639f756120d2fc14946d4169140c2/download",
-	},
-	{
-		Id = "pingspoofer",
-		Name = "Ping Spoofer",
-		Category = "TSB",
-		GameKey = "Game_TSB",
-		Url = "https://pastefy.app/fYbGrH61/raw",
-	},
-	{
-		Id = "blackflash",
-		Name = "Black Flash Itadori",
-		Category = "JJS",
-		GameKey = "Game_JJS",
-		Url = "https://raw.githubusercontent.com/houseguynew/jjs-scripts/refs/heads/main/auto%20bf%20chain%20v1.txt",
-	},
-	{
-		Id = "honeylua",
-		Name = "HoneyLua",
-		Category = "MM2",
-		GameKey = "Game_MM2",
-		Url = "https://api.honeylua.com/loader",
-	},
-	{
-		Id = "avatarfree",
-		Name = "Avatar Free",
-		Category = "Universal",
-		GameKey = "Game_Universal",
-		Url = "https://api.lyraez.lol/loader",
-	},
-	{
-		Id = "hitbox",
-		Name = "Hitbox All Game",
-		Category = "Universal",
-		GameKey = "Game_Universal",
-		Url = "https://pastebin.com/raw/LWuVzYJY",
-	},
-}
-
---------------------------------------------------------------------
--- UTILITÁRIOS
---------------------------------------------------------------------
+-- Controle de conexões e tweens (cleanup)
 local connections = {}
-local loopTweens = {}
-local themedItems = {} -- { Instance, Property, Role }
-local gradientItems = {} -- UIGradients que seguem o tema
-local miniFlags = {} -- { Flag, Kind }
-local refreshers = {} -- funções que reaplicam estados (selecionado, ativo...)
+local tweens = {}
+local alive = true
 
-local function connect(signal, callback)
-	local connection = signal:Connect(callback)
+local function track(connection)
 	table.insert(connections, connection)
 	return connection
 end
 
--- Marca uma propriedade para seguir uma cor do tema: BackgroundColor3 = R("Card")
-local function R(role: string)
-	return { __role = role }
+local function playTween(instance, info, goal, loop)
+	local tween = TweenService:Create(instance, info, goal)
+	table.insert(tweens, tween)
+	tween:Play()
+	return tween
 end
 
-local function create(className: string, props: { [string]: any }?, children: { Instance }?)
-	local instance = Instance.new(className)
-	local parent = nil
-	for key, value in pairs(props or {}) do
-		if key == "Parent" then
-			parent = value
-		elseif type(value) == "table" and value.__role then
-			instance[key] = Theme[value.__role]
-			table.insert(themedItems, { Instance = instance, Property = key, Role = value.__role })
-		else
-			instance[key] = value
-		end
+local function create(className, props, parent)
+	local obj = Instance.new(className)
+	for k, v in pairs(props) do
+		obj[k] = v
 	end
-	for _, child in ipairs(children or {}) do
-		child.Parent = instance
-	end
-	if parent then
-		instance.Parent = parent
-	end
-	return instance
+	obj.Parent = parent
+	return obj
 end
 
-local function corner(radius: number)
-	return create("UICorner", { CornerRadius = UDim.new(0, radius) })
-end
-
-local function stroke(color: any, thickness: number?, transparency: number?)
-	return create("UIStroke", {
-		Color = color,
-		Thickness = thickness or 1,
-		Transparency = transparency or 0,
-		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-	})
-end
-
-local function addThemeGradient(gradient: UIGradient)
-	table.insert(gradientItems, gradient)
-	return gradient
-end
-
-local function addRefresher(callback)
-	table.insert(refreshers, callback)
-end
-
-local function sequenceFrom(colors: { Color3 })
-	local keypoints = {}
-	for index, color in ipairs(colors) do
-		table.insert(keypoints, ColorSequenceKeypoint.new((index - 1) / (#colors - 1), color))
-	end
-	return ColorSequence.new(keypoints)
-end
-
-local tweenRegistry = setmetatable({}, { __mode = "k" })
-
-local function tween(instance: Instance, duration: number, goal: { [string]: any }, style: Enum.EasingStyle?, direction: Enum.EasingDirection?)
-	local keys = {}
-	for property in pairs(goal) do
-		table.insert(keys, property)
-	end
-	table.sort(keys)
-	local signature = table.concat(keys, ",")
-
-	local perInstance = tweenRegistry[instance]
-	if not perInstance then
-		perInstance = {}
-		tweenRegistry[instance] = perInstance
-	end
-	local previous = perInstance[signature]
-	if previous then
-		previous:Cancel()
-	end
-
-	local newTween = TweenService:Create(
-		instance,
-		TweenInfo.new(duration, style or Enum.EasingStyle.Quad, direction or Enum.EasingDirection.Out),
-		goal
-	)
-	perInstance[signature] = newTween
-	newTween:Play()
-	return newTween
-end
-
---------------------------------------------------------------------
--- MONTAGEM DA GUI (e limpeza de versão anterior)
---------------------------------------------------------------------
-local function getHui()
-	local ok, result = pcall(function()
-		return gethui()
-	end)
-	if ok and typeof(result) == "Instance" then
-		return result
-	end
-	return nil
-end
-
-do
-	local candidates = { CoreGui }
-	local hui = getHui()
-	if hui then
-		table.insert(candidates, hui)
-	end
-	local playerGui = LocalPlayer and LocalPlayer:FindFirstChildOfClass("PlayerGui")
-	if playerGui then
-		table.insert(candidates, playerGui)
-	end
-	for _, container in ipairs(candidates) do
-		pcall(function()
-			local old = container:FindFirstChild(GUI_NAME)
-			if old then
-				old:Destroy()
-			end
-		end)
-	end
-end
-
+-- ScreenGui
 local gui = create("ScreenGui", {
-	Name = GUI_NAME,
+	Name = "ScriptUpdatingNotice",
 	ResetOnSpawn = false,
-	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	IgnoreGuiInset = true,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	DisplayOrder = 999,
 })
 
-do
-	local mounted = false
-	local hui = getHui()
-	if hui then
-		mounted = pcall(function()
-			gui.Parent = hui
-		end) and gui.Parent ~= nil
-	end
-	if not mounted then
-		mounted = pcall(function()
-			gui.Parent = CoreGui
-		end) and gui.Parent ~= nil
-	end
-	if not mounted then
-		gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
-	end
-end
-
---------------------------------------------------------------------
--- BINDINGS DE IDIOMA
---------------------------------------------------------------------
-local bindings = {}
-
-local function applyBinding(binding)
-	binding.Instance[binding.Property] = L(binding.Key)
-end
-
-local function bind(instance: Instance, key: string, property: string?)
-	local binding = { Instance = instance, Key = key, Property = property or "Text" }
-	table.insert(bindings, binding)
-	applyBinding(binding)
-	return binding
-end
-
--- Declarações adiantes
-local notify
-local setTheme
-local setLanguage
-local setSizeMode
-
---------------------------------------------------------------------
--- BANDEIRAS (desenhadas com Frames, sem imagens externas)
---------------------------------------------------------------------
-local BR = {
-	Green = Color3.fromRGB(0, 156, 59),
-	Yellow = Color3.fromRGB(255, 223, 0),
-	Blue = Color3.fromRGB(0, 39, 118),
-}
-local US = {
-	Red = Color3.fromRGB(191, 10, 48),
-	White = Color3.fromRGB(255, 255, 255),
-	Blue = Color3.fromRGB(10, 49, 97),
-}
-
-local function buildFlag(kind: string, parent: Instance, width: number, props: { [string]: any }?)
-	local height = math.floor(width * 0.7 + 0.5)
-	local flag = create("CanvasGroup", {
-		Name = "Flag_" .. kind,
-		Size = UDim2.fromOffset(width, height),
-		BackgroundColor3 = kind == "brasil" and BR.Green or US.White,
-		BorderSizePixel = 0,
-		Parent = parent,
-	}, { corner(math.max(2, math.floor(width / 16))) })
-	for key, value in pairs(props or {}) do
-		flag[key] = value
-	end
-
-	if kind == "brasil" then
-		-- Losango amarelo (fatias horizontais formam um losango real)
-		local diamondWidth, diamondHeight = width * 0.86, height * 0.80
-		local rows = math.max(7, math.floor(diamondHeight / 2))
-		local rowHeight = diamondHeight / rows
-		local top = (height - diamondHeight) / 2
-		for row = 0, rows - 1 do
-			local t = (row + 0.5) / rows
-			local sliceWidth = math.max(1, diamondWidth * (1 - math.abs(2 * t - 1)))
-			create("Frame", {
-				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.fromOffset(width / 2, top + row * rowHeight),
-				Size = UDim2.fromOffset(sliceWidth, rowHeight + 0.75),
-				BackgroundColor3 = BR.Yellow,
-				BorderSizePixel = 0,
-				Parent = flag,
-			})
-		end
-
-		-- Círculo azul com a faixa branca
-		local diameter = height * 0.46
-		local globe = create("CanvasGroup", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromOffset(width / 2, height / 2),
-			Size = UDim2.fromOffset(diameter, diameter),
-			BackgroundColor3 = BR.Blue,
-			BorderSizePixel = 0,
-			Parent = flag,
-		}, { create("UICorner", { CornerRadius = UDim.new(0.5, 0) }) })
-
-		create("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.54),
-			Size = UDim2.new(1.5, 0, 0, math.max(1, math.floor(diameter * 0.13))),
-			Rotation = -14,
-			BackgroundColor3 = Color3.new(1, 1, 1),
-			BorderSizePixel = 0,
-			Parent = globe,
-		})
-
-		if width >= 56 then
-			local starPositions = { { 0.30, 0.30 }, { 0.68, 0.28 }, { 0.50, 0.20 }, { 0.22, 0.66 }, { 0.78, 0.64 }, { 0.50, 0.80 } }
-			for _, position in ipairs(starPositions) do
-				create("Frame", {
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromScale(position[1], position[2]),
-					Size = UDim2.fromOffset(2, 2),
-					BackgroundColor3 = Color3.new(1, 1, 1),
-					BorderSizePixel = 0,
-					Parent = globe,
-				})
-			end
-		end
-	else
-		-- 13 listras
-		for stripe = 0, 12 do
-			create("Frame", {
-				Position = UDim2.fromScale(0, stripe / 13),
-				Size = UDim2.fromScale(1, 1 / 13),
-				BackgroundColor3 = (stripe % 2 == 0) and US.Red or US.White,
-				BorderSizePixel = 0,
-				Parent = flag,
-			})
-		end
-
-		-- Quadro azul com estrelas
-		local canton = create("Frame", {
-			Size = UDim2.fromScale(0.42, 7 / 13),
-			BackgroundColor3 = US.Blue,
-			BorderSizePixel = 0,
-			Parent = flag,
-		})
-
-		local big = width >= 60
-		local starRows = big and 9 or 5
-		local starCols = big and 6 or 3
-		local starSize = math.max(1, math.floor(width / 38))
-		for row = 0, starRows - 1 do
-			local inRow = (row % 2 == 0) and starCols or (starCols - 1)
-			for col = 0, inRow - 1 do
-				local x = (row % 2 == 0) and ((col + 0.5) / starCols) or ((col + 1) / starCols)
-				create("Frame", {
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromScale(x, (row + 0.5) / starRows),
-					Size = UDim2.fromOffset(starSize, starSize),
-					BackgroundColor3 = Color3.new(1, 1, 1),
-					BorderSizePixel = 0,
-					Parent = canton,
-				})
-			end
-		end
-	end
-
-	return flag
-end
-
-local function buildPremiumBadge(parent: Instance, width: number, props: { [string]: any }?)
-	local badge = create("CanvasGroup", {
-		Name = "Badge_premium",
-		Size = UDim2.fromOffset(width, math.floor(width * 0.7 + 0.5)),
-		BackgroundColor3 = Color3.fromRGB(8, 8, 10),
-		BorderSizePixel = 0,
-		Parent = parent,
-	}, {
-		corner(math.max(2, math.floor(width / 16))),
-		create("Frame", {
-			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Color3.new(1, 1, 1),
-			BorderSizePixel = 0,
-		}, {
-			create("UIGradient", {
-				Rotation = 45,
-				Color = ColorSequence.new(Color3.fromRGB(40, 40, 46), Color3.fromRGB(4, 4, 6)),
-			}),
-		}),
-		create("TextLabel", {
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			Font = Enum.Font.GothamBlack,
-			TextSize = math.max(12, math.floor(width * 0.4)),
-			TextColor3 = Color3.new(1, 1, 1),
-			Text = "B",
-		}),
-	})
-	for key, value in pairs(props or {}) do
-		badge[key] = value
-	end
-	return badge
-end
-
---------------------------------------------------------------------
--- NOTIFICAÇÕES
---------------------------------------------------------------------
-local notificationContainer = create("Frame", {
-	Name = "Notifications",
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, -16, 0, 16),
-	Size = UDim2.new(0, 300, 1, -32),
-	BackgroundTransparency = 1,
-	Parent = gui,
-}, {
-	create("UIListLayout", {
-		Padding = UDim.new(0, 8),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		VerticalAlignment = Enum.VerticalAlignment.Bottom,
-		HorizontalAlignment = Enum.HorizontalAlignment.Right,
-	}),
-	create("UIScale", { Name = "Scale" }),
-})
-local notificationScale = notificationContainer.Scale
-local notificationCounter = 0
-
-notify = function(category: string, title: string, description: string, duration: number?)
-	local statusColor = StatusColors[category] or StatusColors.INFO
-	notificationCounter += 1
-
-	local holder = create("Frame", {
-		Name = "Notification",
-		LayoutOrder = notificationCounter,
-		BackgroundTransparency = 1,
-		Size = UDim2.new(1, 0, 0, 66),
-		Parent = notificationContainer,
-	})
-
-	local card = create("CanvasGroup", {
-		Size = UDim2.fromScale(1, 1),
-		Position = UDim2.fromOffset(40, 0),
-		GroupTransparency = 1,
-		BackgroundColor3 = R("Card"),
-		BorderSizePixel = 0,
-		Parent = holder,
-	}, {
-		corner(12),
-		create("Frame", {
-			Position = UDim2.fromOffset(0, 12),
-			Size = UDim2.new(0, 3, 1, -24),
-			BackgroundColor3 = statusColor,
-			BorderSizePixel = 0,
-		}, { corner(2) }),
-		create("TextLabel", {
-			Position = UDim2.fromOffset(18, 9),
-			Size = UDim2.new(1, -30, 0, 18),
-			BackgroundTransparency = 1,
-			Font = Enum.Font.GothamBold,
-			TextSize = 13,
-			TextColor3 = R("Text"),
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-			Text = title,
-		}),
-		create("TextLabel", {
-			Position = UDim2.fromOffset(18, 29),
-			Size = UDim2.new(1, -30, 0, 30),
-			BackgroundTransparency = 1,
-			Font = Enum.Font.Gotham,
-			TextSize = 12,
-			TextColor3 = R("SubText"),
-			TextWrapped = true,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
-			Text = description,
-		}),
-	})
-	stroke(R("Stroke"), 1).Parent = card
-
-	tween(card, 0.3, { Position = UDim2.fromOffset(0, 0), GroupTransparency = 0 }, Enum.EasingStyle.Quint)
-
-	task.delay(duration or 3.5, function()
-		if holder.Parent then
-			local outTween = tween(card, 0.25, { Position = UDim2.fromOffset(40, 0), GroupTransparency = 1 })
-			outTween.Completed:Once(function()
-				holder:Destroy()
-			end)
-		end
+local function mountGui()
+	local okHui, hui = pcall(function()
+		return gethui and gethui()
 	end)
-end
-
---------------------------------------------------------------------
--- EXECUÇÃO DOS SCRIPTS
---------------------------------------------------------------------
-local busy = {}
-
-local function runScript(entry, buttonBinding)
-	if busy[entry.Id] then
+	if okHui and hui then
+		gui.Parent = hui
 		return
 	end
-	busy[entry.Id] = true
-
-	buttonBinding.Key = "Running"
-	applyBinding(buttonBinding)
-	notify("INFO", L("NotifRunning"), L("NotifRunningDesc", { name = entry.Name }), 2)
-
-	local function finish()
-		task.delay(1.2, function()
-			busy[entry.Id] = nil
-			buttonBinding.Key = "Execute"
-			applyBinding(buttonBinding)
-		end)
+	if pcall(function() gui.Parent = game:GetService("CoreGui") end) and gui.Parent then
+		return
 	end
-
-	task.spawn(function()
-		local fetched, source = pcall(function()
-			return (game :: any):HttpGet(entry.Url)
-		end)
-
-		if not fetched or type(source) ~= "string" or source == "" then
-			notify("ERROR", L("NotifError"), L("NotifErrorFetch", { name = entry.Name }), 5)
-			finish()
-			return
-		end
-
-		local compiled, compileError = loadstring(source)
-		if not compiled then
-			warn("[BellaHub] " .. entry.Name .. ": " .. tostring(compileError))
-			notify("ERROR", L("NotifError"), L("NotifErrorCompile", { name = entry.Name }), 5)
-			finish()
-			return
-		end
-
-		notify("SUCCESS", L("NotifSuccess"), L("NotifSuccessDesc", { name = entry.Name }), 3)
-		finish()
-
-		task.spawn(function()
-			local ran, runError = pcall(compiled)
-			if not ran then
-				warn("[BellaHub] " .. entry.Name .. ": " .. tostring(runError))
-				notify("ERROR", L("NotifError"), L("NotifErrorRun", { name = entry.Name }), 5)
-			end
-		end)
-	end)
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 end
+mountGui()
 
---------------------------------------------------------------------
--- TAMANHO (mobile menor / PC maior)
---------------------------------------------------------------------
-local sizeMode = "auto" -- auto | mobile | pc
-local baseScale = 1
-local opened = false
-local windowVisible = true
-
-local function isMobileDevice(): boolean
-	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-end
-
-local function resolveMode(): string
-	if sizeMode == "auto" then
-		return isMobileDevice() and "mobile" or "pc"
-	end
-	return sizeMode
-end
-
-local function computeScale(): number
-	local target = resolveMode() == "mobile" and 0.72 or 1.15
-	local camera = Workspace.CurrentCamera
-	if not camera then
-		return target
-	end
-	local viewport = camera.ViewportSize
-	local fit = math.min(viewport.X / (BASE_WIDTH + 40), viewport.Y / (BASE_HEIGHT + 40))
-	return math.clamp(math.min(target, fit), 0.4, 1.3)
-end
-
---------------------------------------------------------------------
--- JANELA PRINCIPAL
---------------------------------------------------------------------
-local hub = create("Frame", {
-	Name = "Hub",
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(BASE_WIDTH, BASE_HEIGHT),
-	BackgroundTransparency = 1,
-	Parent = gui,
-}, { create("UIScale", { Name = "Scale" }) })
-local windowScale = hub.Scale
-
+-- Janela principal
 local window = create("CanvasGroup", {
 	Name = "Window",
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = R("Background"),
-	BorderSizePixel = 0,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(400, 270),
+	BackgroundColor3 = BG,
 	GroupTransparency = 1,
-	Parent = hub,
-}, { corner(16) })
+}, gui)
+create("UICorner", { CornerRadius = UDim.new(0, 16) }, window)
+create("UISizeConstraint", { MaxSize = Vector2.new(400, 270) }, window)
 
--- Borda luminosa animada
-local borderStroke = stroke(Color3.new(1, 1, 1), 2)
-local borderGradient = addThemeGradient(create("UIGradient", { Rotation = 0, Parent = borderStroke }))
-create("Frame", {
-	Name = "Border",
-	Size = UDim2.fromScale(1, 1),
-	BackgroundTransparency = 1,
-	ZIndex = 10,
-	Parent = hub,
-}, { corner(16), borderStroke })
+local windowScale = create("UIScale", { Scale = 0.9 }, window)
 
-do
-	local spin = TweenService:Create(
-		borderGradient,
-		TweenInfo.new(8, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1),
-		{ Rotation = 360 }
-	)
-	spin:Play()
-	table.insert(loopTweens, spin)
+-- Responsividade: reduz a janela em telas pequenas
+local function updateScale()
+	local camera = workspace.CurrentCamera
+	if not camera then return end
+	local viewport = camera.ViewportSize
+	local fit = math.min(1, (viewport.X - 20) / 400, (viewport.Y - 20) / 270)
+	windowScale.Scale = math.max(fit, 0.5)
 end
 
--- Barra superior
-local topbar = create("Frame", {
-	Name = "Topbar",
-	Size = UDim2.new(1, 0, 0, TOPBAR_HEIGHT),
-	BackgroundColor3 = R("Sidebar"),
-	BorderSizePixel = 0,
-	Parent = window,
-})
+local stroke = create("UIStroke", {
+	Thickness = 2,
+	Color = Color3.new(1, 1, 1),
+	ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+}, window)
+local strokeGradient = create("UIGradient", {
+	Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, BLURPLE),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(170, 90, 255)),
+		ColorSequenceKeypoint.new(1, BLURPLE),
+	}),
+}, stroke)
 
--- Faixa animada abaixo da barra
-local stripeGradient = addThemeGradient(create("UIGradient"))
-create("Frame", {
-	Name = "Stripe",
-	Position = UDim2.fromOffset(0, TOPBAR_HEIGHT),
-	Size = UDim2.new(1, 0, 0, 2),
-	BackgroundColor3 = Color3.new(1, 1, 1),
-	BorderSizePixel = 0,
-	ZIndex = 2,
-	Parent = window,
-}, { stripeGradient })
+-- Logo estilo Discord (desenhado com Frames, sem depender de assets)
+local logo = create("Frame", {
+	Name = "DiscordLogo",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 24),
+	Size = UDim2.fromOffset(72, 72),
+	BackgroundColor3 = BLURPLE,
+}, window)
+create("UICorner", { CornerRadius = UDim.new(1, 0) }, logo)
+create("UIGradient", {
+	Color = ColorSequence.new(BLURPLE, Color3.fromRGB(120, 85, 245)),
+	Rotation = 45,
+}, logo)
 
-do
-	stripeGradient.Offset = Vector2.new(-0.5, 0)
-	local shimmer = TweenService:Create(
-		stripeGradient,
-		TweenInfo.new(3, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-		{ Offset = Vector2.new(0.5, 0) }
-	)
-	shimmer:Play()
-	table.insert(loopTweens, shimmer)
+local body = create("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.52),
+	Size = UDim2.fromOffset(42, 32),
+	BackgroundColor3 = TEXT,
+}, logo)
+create("UICorner", { CornerRadius = UDim.new(0, 14) }, body)
+
+for _, xPos in ipairs({ 0.32, 0.68 }) do
+	local eye = create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(xPos, 0.5),
+		Size = UDim2.fromOffset(7, 11),
+		BackgroundColor3 = BLURPLE,
+	}, body)
+	create("UICorner", { CornerRadius = UDim.new(1, 0) }, eye)
 end
 
--- Marca (logo + nome + bandeira)
-local brandRow = create("Frame", {
-	Name = "Brand",
-	Position = UDim2.fromOffset(16, 0),
-	Size = UDim2.new(0, 0, 1, 0),
-	AutomaticSize = Enum.AutomaticSize.X,
-	BackgroundTransparency = 1,
-	Parent = topbar,
-}, {
-	create("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		Padding = UDim.new(0, 10),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		VerticalAlignment = Enum.VerticalAlignment.Center,
-	}),
-})
-
-create("Frame", {
-	Name = "Logo",
-	LayoutOrder = 1,
-	Size = UDim2.fromOffset(32, 32),
-	BackgroundColor3 = R("Accent"),
-	BorderSizePixel = 0,
-	Parent = brandRow,
-}, {
-	corner(9),
-	create("TextLabel", {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Font = Enum.Font.GothamBlack,
-		TextSize = 18,
-		TextColor3 = R("AccentText"),
-		Text = "B",
-	}),
-})
-
-local brandTitle = create("TextLabel", {
+-- Título e subtítulo
+local title = create("TextLabel", {
 	Name = "Title",
-	LayoutOrder = 2,
-	Size = UDim2.fromOffset(0, 24),
-	AutomaticSize = Enum.AutomaticSize.X,
+	Position = UDim2.new(0, 20, 0, 108),
+	Size = UDim2.new(1, -40, 0, 30),
 	BackgroundTransparency = 1,
-	Font = Enum.Font.GothamBlack,
-	TextSize = 17,
-	RichText = true,
-	TextColor3 = R("Text"),
-	Parent = brandRow,
-})
+	Font = Enum.Font.GothamBold,
+	TextSize = 24,
+	TextColor3 = TEXT,
+	TextTruncate = Enum.TextTruncate.AtEnd,
+}, window)
 
-local function refreshBrandTitle()
-	brandTitle.Text = string.format('BELLA <font color="#%s">HUB</font>', Theme.Brand:ToHex())
-end
-addRefresher(refreshBrandTitle)
-refreshBrandTitle()
-
-do
-	local topbarBrasil = buildFlag("brasil", brandRow, 34, { LayoutOrder = 3 })
-	local topbarUsa = buildFlag("usa", brandRow, 34, { LayoutOrder = 3 })
-	table.insert(miniFlags, { Flag = topbarBrasil, Kind = "brasil" })
-	table.insert(miniFlags, { Flag = topbarUsa, Kind = "usa" })
-	topbarBrasil.Visible = false
-	topbarUsa.Visible = false
-end
-
--- Controles (idioma, minimizar, fechar)
-local controls = create("Frame", {
-	Name = "Controls",
-	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -14, 0.5, 0),
-	Size = UDim2.fromOffset(0, 30),
-	AutomaticSize = Enum.AutomaticSize.X,
+local subtitle = create("TextLabel", {
+	Name = "Subtitle",
+	Position = UDim2.new(0, 20, 0, 140),
+	Size = UDim2.new(1, -40, 0, 22),
 	BackgroundTransparency = 1,
-	Parent = topbar,
-}, {
-	create("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		Padding = UDim.new(0, 8),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		VerticalAlignment = Enum.VerticalAlignment.Center,
-	}),
-})
+	Font = Enum.Font.Gotham,
+	TextSize = 14,
+	TextColor3 = MUTED,
+	TextTruncate = Enum.TextTruncate.AtEnd,
+}, window)
 
-local languageButtons = {}
-local languageSwitch = create("Frame", {
-	Name = "LanguageSwitch",
-	LayoutOrder = 1,
-	Size = UDim2.fromOffset(88, 30),
-	BackgroundColor3 = R("Card"),
-	BorderSizePixel = 0,
-	Parent = controls,
-}, {
-	corner(9),
-	stroke(R("Stroke"), 1),
-	create("UIPadding", {
-		PaddingTop = UDim.new(0, 3),
-		PaddingBottom = UDim.new(0, 3),
-		PaddingLeft = UDim.new(0, 3),
-		PaddingRight = UDim.new(0, 3),
-	}),
-	create("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		Padding = UDim.new(0, 2),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}),
-})
+-- Barra de progresso indeterminada
+local barTrack = create("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 172),
+	Size = UDim2.new(0.7, 0, 0, 6),
+	BackgroundColor3 = CARD,
+	ClipsDescendants = true,
+}, window)
+create("UICorner", { CornerRadius = UDim.new(1, 0) }, barTrack)
 
-local function refreshLanguageButtons()
-	for code, button in pairs(languageButtons) do
-		local selected = code == currentLanguage
-		tween(button, 0.2, {
-			BackgroundColor3 = selected and Theme.Accent or Theme.Card,
-			TextColor3 = selected and Theme.AccentText or Theme.SubText,
-		})
-	end
+local barFill = create("Frame", {
+	Position = UDim2.fromScale(-0.4, 0),
+	Size = UDim2.fromScale(0.4, 1),
+	BackgroundColor3 = BLURPLE,
+}, barTrack)
+create("UICorner", { CornerRadius = UDim.new(1, 0) }, barFill)
+
+-- Caixa do link + botão copiar
+local linkBox = create("TextBox", {
+	Name = "LinkBox",
+	Position = UDim2.new(0, 20, 0, 194),
+	Size = UDim2.new(1, -130, 0, 34),
+	BackgroundColor3 = CARD,
+	Font = Enum.Font.Gotham,
+	TextSize = 13,
+	TextColor3 = Color3.fromRGB(130, 200, 255),
+	Text = DISCORD_LINK,
+	ClearTextOnFocus = false,
+	TextEditable = false,
+	TextTruncate = Enum.TextTruncate.AtEnd,
+}, window)
+create("UICorner", { CornerRadius = UDim.new(0, 8) }, linkBox)
+
+local copyButton = create("TextButton", {
+	Name = "CopyButton",
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -20, 0, 194),
+	Size = UDim2.fromOffset(90, 34),
+	BackgroundColor3 = BLURPLE,
+	Font = Enum.Font.GothamBold,
+	TextSize = 13,
+	TextColor3 = TEXT,
+	AutoButtonColor = false,
+}, window)
+create("UICorner", { CornerRadius = UDim.new(0, 8) }, copyButton)
+
+local status = create("TextLabel", {
+	Name = "Status",
+	Position = UDim2.new(0, 20, 0, 236),
+	Size = UDim2.new(1, -40, 0, 18),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Gotham,
+	TextSize = 12,
+	TextColor3 = MUTED,
+	Text = "",
+}, window)
+
+-- Botão X (fechar)
+local closeButton = create("TextButton", {
+	Name = "CloseButton",
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -12, 0, 12),
+	Size = UDim2.fromOffset(28, 28),
+	BackgroundColor3 = CARD,
+	Font = Enum.Font.GothamBold,
+	TextSize = 16,
+	Text = "X",
+	TextColor3 = TEXT,
+	AutoButtonColor = false,
+}, window)
+create("UICorner", { CornerRadius = UDim.new(1, 0) }, closeButton)
+
+-- Botão de idioma
+local langButton = create("TextButton", {
+	Name = "LanguageButton",
+	Position = UDim2.new(0, 12, 0, 12),
+	Size = UDim2.fromOffset(52, 28),
+	BackgroundColor3 = CARD,
+	Font = Enum.Font.GothamBold,
+	TextSize = 12,
+	TextColor3 = TEXT,
+	AutoButtonColor = false,
+}, window)
+create("UICorner", { CornerRadius = UDim.new(0, 8) }, langButton)
+
+-- Atualização de idioma em tempo real
+local function applyLanguage()
+	title.Text = T("Title")
+	subtitle.Text = T("Subtitle")
+	copyButton.Text = T("Copy")
+	langButton.Text = currentLanguage == "pt-BR" and "PT-BR" or "EN-US"
+	status.Text = ""
 end
-addRefresher(refreshLanguageButtons)
 
-local function createLanguageButton(code: string, label: string, order: number)
-	local button = create("TextButton", {
-		Name = code,
-		LayoutOrder = order,
-		Size = UDim2.new(0.5, -1, 1, 0),
-		BackgroundColor3 = Theme.Card,
-		AutoButtonColor = false,
-		BorderSizePixel = 0,
-		Font = Enum.Font.GothamBold,
-		TextSize = 12,
-		TextColor3 = Theme.SubText,
-		Text = label,
-		Parent = languageSwitch,
-	}, { corner(7) })
-	languageButtons[code] = button
-	connect(button.MouseButton1Click, function()
-		if currentLanguage ~= code then
-			setLanguage(code)
+-- Hover genérico
+local function addHover(button, normalColor, hoverColor)
+	track(button.MouseEnter:Connect(function()
+		playTween(button, TweenInfo.new(0.15), { BackgroundColor3 = hoverColor })
+	end))
+	track(button.MouseLeave:Connect(function()
+		playTween(button, TweenInfo.new(0.15), { BackgroundColor3 = normalColor })
+	end))
+end
+addHover(closeButton, CARD, Color3.fromRGB(220, 60, 70))
+addHover(copyButton, BLURPLE, Color3.fromRGB(110, 123, 255))
+addHover(langButton, CARD, Color3.fromRGB(55, 58, 72))
+
+-- Mensagem de status temporária
+local statusToken = 0
+local function showStatus(message, color)
+	statusToken += 1
+	local token = statusToken
+	status.TextColor3 = color
+	status.Text = message
+	task.delay(2.5, function()
+		if alive and token == statusToken then
+			status.Text = ""
 		end
 	end)
 end
-createLanguageButton("pt-BR", "PT", 1)
-createLanguageButton("en-US", "EN", 2)
 
-local function createIconButton(text: string, order: number, hoverColor: string, hoverTextColor: string)
-	local button = create("TextButton", {
-		LayoutOrder = order,
-		Size = UDim2.fromOffset(32, 30),
-		BackgroundColor3 = R("Card"),
-		AutoButtonColor = false,
-		BorderSizePixel = 0,
-		Font = Enum.Font.GothamBold,
-		TextSize = 16,
-		TextColor3 = R("Text"),
-		Text = text,
-		Parent = controls,
-	}, { corner(9), stroke(R("Stroke"), 1) })
-
-	connect(button.MouseEnter, function()
-		tween(button, 0.15, {
-			BackgroundColor3 = hoverColor == "Error" and StatusColors.ERROR or Theme[hoverColor],
-			TextColor3 = hoverTextColor == "White" and Color3.new(1, 1, 1) or Theme[hoverTextColor],
-		})
-	end)
-	connect(button.MouseLeave, function()
-		tween(button, 0.15, { BackgroundColor3 = Theme.Card, TextColor3 = Theme.Text })
-	end)
-	return button
-end
-
-local minimizeButton = createIconButton("-", 2, "Accent", "AccentText")
-local closeButton = createIconButton("×", 3, "Error", "White")
-
--- Arrastar janela
-do
-	local dragging = false
-	local dragStart = Vector2.zero
-	local startPosition = hub.Position
-
-	connect(topbar.InputBegan, function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			dragging = true
-			dragStart = Vector2.new(input.Position.X, input.Position.Y)
-			startPosition = hub.Position
-			local changedConnection
-			changedConnection = input.Changed:Connect(function()
-				if input.UserInputState == Enum.UserInputState.End then
-					dragging = false
-					changedConnection:Disconnect()
-				end
-			end)
-		end
-	end)
-
-	connect(UserInputService.InputChanged, function(input)
-		if not dragging then
+-- Copiar link (depende de setclipboard/toclipboard do executor)
+track(copyButton.MouseButton1Click:Connect(function()
+	local copier = (typeof(setclipboard) == "function" and setclipboard)
+		or (typeof(toclipboard) == "function" and toclipboard)
+	if copier then
+		local ok = pcall(copier, DISCORD_LINK)
+		if ok then
+			showStatus(T("Copied"), Color3.fromRGB(80, 220, 120))
 			return
 		end
-		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-			local delta = Vector2.new(input.Position.X, input.Position.Y) - dragStart
-			hub.Position = UDim2.new(
-				startPosition.X.Scale,
-				startPosition.X.Offset + delta.X,
-				startPosition.Y.Scale,
-				startPosition.Y.Offset + delta.Y
-			)
-		end
-	end)
-end
-
--- Corpo, sidebar e conteúdo
-local body = create("Frame", {
-	Name = "Body",
-	Position = UDim2.fromOffset(0, TOPBAR_HEIGHT + 2),
-	Size = UDim2.new(1, 0, 1, -(TOPBAR_HEIGHT + 2)),
-	BackgroundTransparency = 1,
-	Parent = window,
-})
-
-local sidebar = create("Frame", {
-	Name = "Sidebar",
-	Size = UDim2.new(0, SIDEBAR_WIDTH, 1, 0),
-	BackgroundColor3 = R("Sidebar"),
-	BorderSizePixel = 0,
-	Parent = body,
-}, {
-	create("Frame", {
-		Name = "Divider",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.new(0, 1, 1, 0),
-		BackgroundColor3 = R("Stroke"),
-		BorderSizePixel = 0,
-	}),
-})
-
-local tabList = create("Frame", {
-	Name = "Tabs",
-	Position = UDim2.fromOffset(0, 16),
-	Size = UDim2.new(1, 0, 1, -84),
-	BackgroundTransparency = 1,
-	Parent = sidebar,
-}, {
-	create("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 12) }),
-	create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
-})
-
--- Cartão do usuário (com bandeira do tema)
-do
-	local userCard = create("Frame", {
-		Name = "UserCard",
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 10, 1, -12),
-		Size = UDim2.new(1, -22, 0, 48),
-		BackgroundColor3 = R("Card"),
-		BorderSizePixel = 0,
-		Parent = sidebar,
-	}, {
-		corner(12),
-		stroke(R("Stroke"), 1),
-		create("TextLabel", {
-			Position = UDim2.fromOffset(12, 7),
-			Size = UDim2.new(1, -62, 0, 17),
-			BackgroundTransparency = 1,
-			Font = Enum.Font.GothamBold,
-			TextSize = 12,
-			TextColor3 = R("Text"),
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-			Text = LocalPlayer.DisplayName,
-		}),
-		create("TextLabel", {
-			Position = UDim2.fromOffset(12, 25),
-			Size = UDim2.new(1, -62, 0, 15),
-			BackgroundTransparency = 1,
-			Font = Enum.Font.Gotham,
-			TextSize = 11,
-			TextColor3 = R("SubText"),
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-			Text = "@" .. LocalPlayer.Name,
-		}),
-	})
-
-	local flagProps = { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) }
-	local cardBrasil = buildFlag("brasil", userCard, 34, flagProps)
-	local cardUsa = buildFlag("usa", userCard, 34, flagProps)
-	table.insert(miniFlags, { Flag = cardBrasil, Kind = "brasil" })
-	table.insert(miniFlags, { Flag = cardUsa, Kind = "usa" })
-	cardBrasil.Visible = false
-	cardUsa.Visible = false
-end
-
-local content = create("Frame", {
-	Name = "Content",
-	Position = UDim2.fromOffset(SIDEBAR_WIDTH, 0),
-	Size = UDim2.new(1, -SIDEBAR_WIDTH, 1, 0),
-	BackgroundTransparency = 1,
-	Parent = body,
-})
-
---------------------------------------------------------------------
--- COMPONENTES DE PÁGINA
---------------------------------------------------------------------
-local function createPage(name: string)
-	return create("CanvasGroup", {
-		Name = name,
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Visible = false,
-		Parent = content,
-	}, {
-		create("UIPadding", {
-			PaddingTop = UDim.new(0, 18),
-			PaddingLeft = UDim.new(0, 20),
-			PaddingRight = UDim.new(0, 20),
-			PaddingBottom = UDim.new(0, 14),
-		}),
-	})
-end
-
-local function createHeader(page: Instance, titleKey: string, descKey: string)
-	local title = create("TextLabel", {
-		Name = "Title",
-		Size = UDim2.new(1, 0, 0, 26),
-		BackgroundTransparency = 1,
-		Font = Enum.Font.GothamBlack,
-		TextSize = 22,
-		TextColor3 = R("Text"),
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = page,
-	})
-	bind(title, titleKey)
-
-	local description = create("TextLabel", {
-		Name = "Description",
-		Position = UDim2.fromOffset(0, 29),
-		Size = UDim2.new(1, 0, 0, 16),
-		BackgroundTransparency = 1,
-		Font = Enum.Font.Gotham,
-		TextSize = 12,
-		TextColor3 = R("SubText"),
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Parent = page,
-	})
-	bind(description, descKey)
-end
-
-local function createScroll(parent: Instance, position: UDim2, size: UDim2)
-	return create("ScrollingFrame", {
-		Name = "List",
-		Position = position,
-		Size = size,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ScrollBarThickness = 3,
-		ScrollBarImageColor3 = R("Accent2"),
-		ScrollingDirection = Enum.ScrollingDirection.Y,
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		CanvasSize = UDim2.new(),
-		Parent = parent,
-	}, {
-		create("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
-		create("UIPadding", { PaddingRight = UDim.new(0, 8) }),
-	})
-end
-
-local function createSectionLabel(parent: Instance, key: string, order: number)
-	local label = create("TextLabel", {
-		Name = "Section",
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, 18),
-		BackgroundTransparency = 1,
-		Font = Enum.Font.GothamBold,
-		TextSize = 11,
-		TextColor3 = R("SubText"),
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = parent,
-	})
-	bind(label, key)
-	return label
-end
-
-local function createCard(parent: Instance, entry, order: number, tagKey: string)
-	local cardStroke = stroke(R("Stroke"), 1)
-	local card = create("Frame", {
-		Name = entry.Id,
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, 74),
-		BackgroundColor3 = R("Card"),
-		BorderSizePixel = 0,
-		Parent = parent,
-	}, { corner(12), cardStroke })
-
-	local accentBar = create("Frame", {
-		Name = "AccentBar",
-		Position = UDim2.fromOffset(0, 16),
-		Size = UDim2.new(0, 3, 1, -32),
-		BackgroundColor3 = R("Accent"),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		Parent = card,
-	}, { corner(2) })
-
-	create("TextLabel", {
-		Name = "ScriptName",
-		Position = UDim2.fromOffset(18, 12),
-		Size = UDim2.new(1, -170, 0, 22),
-		BackgroundTransparency = 1,
-		Font = Enum.Font.GothamBold,
-		TextSize = 15,
-		TextColor3 = R("Text"),
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Text = entry.Name,
-		Parent = card,
-	})
-
-	local tag = create("TextLabel", {
-		Name = "Tag",
-		Position = UDim2.fromOffset(18, 41),
-		Size = UDim2.fromOffset(62, 18),
-		BackgroundColor3 = R("CardHover"),
-		BorderSizePixel = 0,
-		Font = Enum.Font.GothamBold,
-		TextSize = 10,
-		TextColor3 = R("Accent2"),
-		Parent = card,
-	}, { corner(6), stroke(R("Accent2"), 1, 0.6) })
-	bind(tag, tagKey)
-
-	local gameLabel = create("TextLabel", {
-		Name = "GameName",
-		Position = UDim2.fromOffset(90, 41),
-		Size = UDim2.new(1, -250, 0, 18),
-		BackgroundTransparency = 1,
-		Font = Enum.Font.Gotham,
-		TextSize = 12,
-		TextColor3 = R("SubText"),
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Parent = card,
-	})
-	bind(gameLabel, entry.GameKey)
-
-	local executeButton = create("TextButton", {
-		Name = "Execute",
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -14, 0.5, 0),
-		Size = UDim2.fromOffset(130, 36),
-		BackgroundColor3 = R("Accent"),
-		AutoButtonColor = false,
-		BorderSizePixel = 0,
-		Font = Enum.Font.GothamBold,
-		TextSize = 13,
-		TextColor3 = R("AccentText"),
-		Parent = card,
-	}, {
-		corner(10),
-		create("UIScale", { Name = "PressScale" }),
-		create("UIGradient", {
-			Rotation = 90,
-			Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(190, 190, 190)),
-		}),
-	})
-	local executeBinding = bind(executeButton, "Execute")
-
-	connect(card.MouseEnter, function()
-		tween(card, 0.15, { BackgroundColor3 = Theme.CardHover })
-		tween(cardStroke, 0.15, { Color = Theme.Accent })
-		tween(accentBar, 0.15, { BackgroundTransparency = 0 })
-	end)
-	connect(card.MouseLeave, function()
-		tween(card, 0.15, { BackgroundColor3 = Theme.Card })
-		tween(cardStroke, 0.15, { Color = Theme.Stroke })
-		tween(accentBar, 0.15, { BackgroundTransparency = 1 })
-	end)
-
-	local pressScale = executeButton.PressScale
-	connect(executeButton.MouseButton1Down, function()
-		tween(pressScale, 0.08, { Scale = 0.95 })
-	end)
-	connect(executeButton.MouseButton1Up, function()
-		tween(pressScale, 0.12, { Scale = 1 })
-	end)
-	connect(executeButton.MouseLeave, function()
-		tween(pressScale, 0.12, { Scale = 1 })
-	end)
-	connect(executeButton.MouseButton1Click, function()
-		runScript(entry, executeBinding)
-	end)
-
-	return card
-end
-
---------------------------------------------------------------------
--- ABA: SCRIPTS PAGOS
---------------------------------------------------------------------
-local paidPage = createPage("PaidPage")
-createHeader(paidPage, "PaidScripts", "PaidDesc")
-local paidScroll = createScroll(paidPage, UDim2.fromOffset(0, 58), UDim2.new(1, 0, 1, -58))
-for index, entry in ipairs(PaidScripts) do
-	createCard(paidScroll, entry, index, "TagPaid")
-end
-
---------------------------------------------------------------------
--- ABA: SCRIPTS GRÁTIS
---------------------------------------------------------------------
-local freePage = createPage("FreePage")
-createHeader(freePage, "FreeScripts", "FreeDesc")
-
-local chipHolder = create("Frame", {
-	Name = "Categories",
-	Position = UDim2.fromOffset(0, 58),
-	Size = UDim2.new(1, -170, 0, 30),
-	BackgroundTransparency = 1,
-	Parent = freePage,
-}, {
-	create("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		Padding = UDim.new(0, 6),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}),
-})
-
-local searchStroke = stroke(R("Stroke"), 1)
-local searchBox = create("TextBox", {
-	Name = "Search",
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, 0, 0, 58),
-	Size = UDim2.fromOffset(160, 30),
-	BackgroundColor3 = R("Card"),
-	BorderSizePixel = 0,
-	ClearTextOnFocus = false,
-	Font = Enum.Font.Gotham,
-	TextSize = 13,
-	TextColor3 = R("Text"),
-	PlaceholderColor3 = R("SubText"),
-	Text = "",
-	TextXAlignment = Enum.TextXAlignment.Left,
-	Parent = freePage,
-}, {
-	corner(9),
-	searchStroke,
-	create("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
-})
-bind(searchBox, "SearchPlaceholder", "PlaceholderText")
-
-local categoryTitle = create("TextLabel", {
-	Name = "CategoryTitle",
-	Position = UDim2.fromOffset(0, 96),
-	Size = UDim2.new(1, 0, 0, 16),
-	BackgroundTransparency = 1,
-	Font = Enum.Font.GothamMedium,
-	TextSize = 12,
-	TextColor3 = R("SubText"),
-	TextXAlignment = Enum.TextXAlignment.Left,
-	Parent = freePage,
-})
-local categoryTitleBinding = bind(categoryTitle, "Game_TSB")
-
-local freeScroll = createScroll(freePage, UDim2.fromOffset(0, 120), UDim2.new(1, 0, 1, -120))
-
-local emptyLabel = create("TextLabel", {
-	Name = "Empty",
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.65),
-	Size = UDim2.new(1, 0, 0, 20),
-	BackgroundTransparency = 1,
-	Font = Enum.Font.Gotham,
-	TextSize = 13,
-	TextColor3 = R("SubText"),
-	Visible = false,
-	Parent = freePage,
-})
-bind(emptyLabel, "NoResults")
-
-local freeCards = {}
-for index, entry in ipairs(FreeScripts) do
-	table.insert(freeCards, { Entry = entry, Card = createCard(freeScroll, entry, index, "TagFree") })
-end
-
-local selectedCategory = Categories[1].Id
-local chips = {}
-
-local function applyFilter()
-	local query = string.lower(searchBox.Text)
-	local shown = 0
-	for _, item in ipairs(freeCards) do
-		local matchesCategory = item.Entry.Category == selectedCategory
-		local matchesSearch = query == "" or string.find(string.lower(item.Entry.Name), query, 1, true) ~= nil
-		local visible = matchesCategory and matchesSearch
-		item.Card.Visible = visible
-		if visible then
-			shown += 1
-		end
 	end
-	emptyLabel.Visible = shown == 0
-end
+	showStatus(T("CopyFail"), Color3.fromRGB(255, 190, 70))
+end))
 
-local function refreshChips()
-	for id, chip in pairs(chips) do
-		local selected = id == selectedCategory
-		tween(chip.Button, 0.2, {
-			BackgroundColor3 = selected and Theme.Accent or Theme.Card,
-			TextColor3 = selected and Theme.AccentText or Theme.SubText,
-		})
-		tween(chip.Stroke, 0.2, { Color = selected and Theme.Accent or Theme.Stroke })
+track(langButton.MouseButton1Click:Connect(function()
+	currentLanguage = (currentLanguage == "pt-BR") and "en-US" or "pt-BR"
+	applyLanguage()
+end))
+
+-- Fechar com cleanup completo
+local closing = false
+local function closeGui()
+	if closing then return end
+	closing = true
+	alive = false
+
+	for _, tween in ipairs(tweens) do
+		tween:Cancel()
 	end
-end
-addRefresher(refreshChips)
+	table.clear(tweens)
 
-local function setCategory(categoryId: string)
-	selectedCategory = categoryId
-	for _, category in ipairs(Categories) do
-		if category.Id == categoryId then
-			categoryTitleBinding.Key = category.GameKey
-			applyBinding(categoryTitleBinding)
-		end
-	end
-	refreshChips()
-	applyFilter()
-end
+	local info = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	local fade = TweenService:Create(window, info, { GroupTransparency = 1 })
+	local shrink = TweenService:Create(windowScale, info, { Scale = windowScale.Scale * 0.9 })
+	fade:Play()
+	shrink:Play()
+	fade.Completed:Wait()
 
-for index, category in ipairs(Categories) do
-	local chipStroke = stroke(Theme.Stroke, 1)
-	local chipButton = create("TextButton", {
-		Name = category.Id,
-		LayoutOrder = index,
-		Size = UDim2.fromOffset(category.Width, 30),
-		BackgroundColor3 = Theme.Card,
-		AutoButtonColor = false,
-		BorderSizePixel = 0,
-		Font = Enum.Font.GothamBold,
-		TextSize = 12,
-		TextColor3 = Theme.SubText,
-		Parent = chipHolder,
-	}, { corner(9), chipStroke })
-	bind(chipButton, category.LabelKey)
-	chips[category.Id] = { Button = chipButton, Stroke = chipStroke }
-
-	connect(chipButton.MouseEnter, function()
-		if selectedCategory ~= category.Id then
-			tween(chipButton, 0.15, { BackgroundColor3 = Theme.CardHover })
-		end
-	end)
-	connect(chipButton.MouseLeave, function()
-		if selectedCategory ~= category.Id then
-			tween(chipButton, 0.15, { BackgroundColor3 = Theme.Card })
-		end
-	end)
-	connect(chipButton.MouseButton1Click, function()
-		setCategory(category.Id)
-	end)
-end
-
-connect(searchBox:GetPropertyChangedSignal("Text"), applyFilter)
-connect(searchBox.Focused, function()
-	tween(searchStroke, 0.15, { Color = Theme.Accent })
-end)
-connect(searchBox.FocusLost, function()
-	tween(searchStroke, 0.15, { Color = Theme.Stroke })
-end)
-
---------------------------------------------------------------------
--- ABA: UI PERSONALIZADA
---------------------------------------------------------------------
-local customPage = createPage("CustomPage")
-createHeader(customPage, "CustomUI", "CustomDesc")
-local customScroll = createScroll(customPage, UDim2.fromOffset(0, 58), UDim2.new(1, 0, 1, -58))
-
-createSectionLabel(customScroll, "ThemesTitle", 1)
-
-local themeCards = {}
-
-local function refreshThemeCards()
-	for themeId, item in pairs(themeCards) do
-		local active = themeId == currentTheme
-		tween(item.Stroke, 0.2, { Color = active and Theme.Accent or Theme.Stroke })
-		tween(item.Button, 0.2, {
-			BackgroundColor3 = active and Theme.CardHover or Theme.Accent,
-			TextColor3 = active and Theme.Accent or Theme.AccentText,
-		})
-		item.Binding.Key = active and "Active" or "Apply"
-		applyBinding(item.Binding)
-	end
-end
-addRefresher(refreshThemeCards)
-
-for index, themeId in ipairs(ThemeOrder) do
-	local cardStroke = stroke(Theme.Stroke, 1)
-	local card = create("Frame", {
-		Name = "Theme_" .. themeId,
-		LayoutOrder = index + 1,
-		Size = UDim2.new(1, 0, 0, 86),
-		BackgroundColor3 = R("Card"),
-		BorderSizePixel = 0,
-		Parent = customScroll,
-	}, { corner(12), cardStroke })
-
-	local previewProps = { Position = UDim2.fromOffset(16, 16) }
-	if themeId == "premium" then
-		buildPremiumBadge(card, 76, previewProps)
-	else
-		buildFlag(themeId, card, 76, previewProps)
-	end
-
-	local nameLabel = create("TextLabel", {
-		Position = UDim2.fromOffset(106, 16),
-		Size = UDim2.new(1, -236, 0, 22),
-		BackgroundTransparency = 1,
-		Font = Enum.Font.GothamBold,
-		TextSize = 15,
-		TextColor3 = R("Text"),
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Parent = card,
-	})
-	bind(nameLabel, "Theme_" .. themeId)
-
-	local descLabel = create("TextLabel", {
-		Position = UDim2.fromOffset(106, 40),
-		Size = UDim2.new(1, -236, 0, 32),
-		BackgroundTransparency = 1,
-		Font = Enum.Font.Gotham,
-		TextSize = 12,
-		TextColor3 = R("SubText"),
-		TextWrapped = true,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		Parent = card,
-	})
-	bind(descLabel, "Theme_" .. themeId .. "_desc")
-
-	local applyButton = create("TextButton", {
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -14, 0.5, 0),
-		Size = UDim2.fromOffset(104, 34),
-		BackgroundColor3 = Theme.Accent,
-		AutoButtonColor = false,
-		BorderSizePixel = 0,
-		Font = Enum.Font.GothamBold,
-		TextSize = 13,
-		TextColor3 = Theme.AccentText,
-		Parent = card,
-	}, { corner(10) })
-	local applyBinding_ = bind(applyButton, "Apply")
-
-	themeCards[themeId] = { Stroke = cardStroke, Button = applyButton, Binding = applyBinding_ }
-
-	connect(applyButton.MouseButton1Click, function()
-		if currentTheme ~= themeId then
-			setTheme(themeId)
-		end
-	end)
-end
-
-createSectionLabel(customScroll, "SizeTitle", 10)
-
-local sizeChips = {}
-local sizeCard = create("Frame", {
-	Name = "SizeCard",
-	LayoutOrder = 11,
-	Size = UDim2.new(1, 0, 0, 62),
-	BackgroundColor3 = R("Card"),
-	BorderSizePixel = 0,
-	Parent = customScroll,
-}, {
-	corner(12),
-	stroke(R("Stroke"), 1),
-	create("UIPadding", {
-		PaddingTop = UDim.new(0, 12),
-		PaddingBottom = UDim.new(0, 12),
-		PaddingLeft = UDim.new(0, 12),
-		PaddingRight = UDim.new(0, 12),
-	}),
-	create("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		Padding = UDim.new(0, 8),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}),
-})
-
-local function refreshSizeChips()
-	for mode, chip in pairs(sizeChips) do
-		local selected = mode == sizeMode
-		tween(chip.Button, 0.2, {
-			BackgroundColor3 = selected and Theme.Accent or Theme.CardHover,
-			TextColor3 = selected and Theme.AccentText or Theme.SubText,
-		})
-	end
-end
-addRefresher(refreshSizeChips)
-
-for index, mode in ipairs({ "auto", "mobile", "pc" }) do
-	local button = create("TextButton", {
-		Name = mode,
-		LayoutOrder = index,
-		Size = UDim2.new(1 / 3, -6, 1, 0),
-		BackgroundColor3 = Theme.CardHover,
-		AutoButtonColor = false,
-		BorderSizePixel = 0,
-		Font = Enum.Font.GothamBold,
-		TextSize = 12,
-		TextColor3 = Theme.SubText,
-		Parent = sizeCard,
-	}, { corner(9) })
-	bind(button, "Size_" .. mode)
-	sizeChips[mode] = { Button = button }
-
-	connect(button.MouseButton1Click, function()
-		if sizeMode ~= mode then
-			setSizeMode(mode)
-		end
-	end)
-end
-
---------------------------------------------------------------------
--- SIDEBAR: ABAS
---------------------------------------------------------------------
-local tabs = {}
-local currentTab = nil
-
-local function styleTabs()
-	for id, tab in pairs(tabs) do
-		local selected = id == currentTab
-		tween(tab.Button, 0.2, { BackgroundTransparency = selected and 0 or 1, BackgroundColor3 = Theme.CardHover })
-		tween(tab.Indicator, 0.2, { BackgroundTransparency = selected and 0 or 1, BackgroundColor3 = Theme.Accent })
-		tween(tab.Label, 0.2, { TextColor3 = selected and Theme.Text or Theme.SubText })
-		tween(tab.Badge, 0.2, { BackgroundTransparency = selected and 0 or 1, BackgroundColor3 = Theme.Accent })
-		tween(tab.Icon, 0.2, { TextColor3 = selected and Theme.AccentText or Theme.SubText })
-		tween(tab.BadgeStroke, 0.2, { Color = selected and Theme.Accent or Theme.Stroke })
-	end
-end
-addRefresher(styleTabs)
-
-local function selectTab(id: string)
-	if currentTab == id then
-		return
-	end
-	currentTab = id
-	styleTabs()
-
-	for tabId, tab in pairs(tabs) do
-		if tabId == id then
-			tab.Page.Position = UDim2.fromOffset(0, 10)
-			tab.Page.GroupTransparency = 1
-			tab.Page.Visible = true
-			tween(tab.Page, 0.3, { Position = UDim2.fromOffset(0, 0), GroupTransparency = 0 }, Enum.EasingStyle.Quint)
-		else
-			tab.Page.Visible = false
-		end
-	end
-end
-
-local function createTab(id: string, textKey: string, iconText: string, order: number, page: CanvasGroup)
-	local badgeStroke = stroke(Theme.Stroke, 1)
-
-	local button = create("TextButton", {
-		Name = id,
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, 42),
-		BackgroundColor3 = Theme.CardHover,
-		BackgroundTransparency = 1,
-		AutoButtonColor = false,
-		BorderSizePixel = 0,
-		Text = "",
-		Parent = tabList,
-	}, { corner(10) })
-
-	local indicator = create("Frame", {
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 0, 0.5, 0),
-		Size = UDim2.fromOffset(3, 20),
-		BackgroundColor3 = Theme.Accent,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		Parent = button,
-	}, { corner(2) })
-
-	local badge = create("Frame", {
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 14, 0.5, 0),
-		Size = UDim2.fromOffset(24, 24),
-		BackgroundColor3 = Theme.Accent,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		Parent = button,
-	}, { corner(7), badgeStroke })
-
-	local icon = create("TextLabel", {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Font = Enum.Font.GothamBold,
-		TextSize = 12,
-		TextColor3 = Theme.SubText,
-		Text = iconText,
-		Parent = badge,
-	})
-
-	local label = create("TextLabel", {
-		Position = UDim2.fromOffset(48, 0),
-		Size = UDim2.new(1, -54, 1, 0),
-		BackgroundTransparency = 1,
-		Font = Enum.Font.GothamMedium,
-		TextSize = 13,
-		TextColor3 = Theme.SubText,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Parent = button,
-	})
-	bind(label, textKey)
-
-	tabs[id] = {
-		Button = button,
-		Indicator = indicator,
-		Badge = badge,
-		BadgeStroke = badgeStroke,
-		Label = label,
-		Icon = icon,
-		Page = page,
-	}
-
-	connect(button.MouseEnter, function()
-		if currentTab ~= id then
-			tween(button, 0.15, { BackgroundTransparency = 0.5 })
-		end
-	end)
-	connect(button.MouseLeave, function()
-		if currentTab ~= id then
-			tween(button, 0.15, { BackgroundTransparency = 1 })
-		end
-	end)
-	connect(button.MouseButton1Click, function()
-		selectTab(id)
-	end)
-end
-
-createTab("paid", "PaidScripts", "$", 1, paidPage)
-createTab("free", "FreeScripts", "F", 2, freePage)
-createTab("custom", "CustomUI", "C", 3, customPage)
-
---------------------------------------------------------------------
--- FUNÇÕES DE IDIOMA, TEMA E TAMANHO
---------------------------------------------------------------------
-setLanguage = function(code: string, silent: boolean?)
-	if not Localization[code] then
-		return
-	end
-	currentLanguage = code
-
-	for index = #bindings, 1, -1 do
-		if not bindings[index].Instance:IsDescendantOf(gui) then
-			table.remove(bindings, index)
-		end
-	end
-	for _, binding in ipairs(bindings) do
-		applyBinding(binding)
-	end
-
-	refreshLanguageButtons()
-	if not silent then
-		notify("INFO", L("NotifLanguage"), L("NotifLanguageDesc"))
-	end
-end
-
-setTheme = function(themeId: string, silent: boolean?)
-	local palette = Themes[themeId]
-	if not palette then
-		return
-	end
-	currentTheme = themeId
-
-	for role, color in pairs(palette.Colors) do
-		Theme[role] = color
-	end
-
-	for index = #themedItems, 1, -1 do
-		if not themedItems[index].Instance:IsDescendantOf(gui) then
-			table.remove(themedItems, index)
-		end
-	end
-	for _, item in ipairs(themedItems) do
-		tween(item.Instance, 0.35, { [item.Property] = Theme[item.Role] })
-	end
-
-	local sequence = sequenceFrom(palette.Gradient)
-	for _, gradient in ipairs(gradientItems) do
-		gradient.Color = sequence
-	end
-
-	for _, item in ipairs(miniFlags) do
-		item.Flag.Visible = item.Kind == themeId
-	end
-
-	for _, refresh in ipairs(refreshers) do
-		refresh()
-	end
-
-	if not silent then
-		notify("SUCCESS", L("NotifTheme"), L("NotifThemeDesc", { name = L("Theme_" .. themeId) }))
-	end
-end
-
-local function applyScale(animated: boolean)
-	baseScale = computeScale()
-	notificationScale.Scale = math.clamp(baseScale, 0.75, 1.1)
-	if not opened or not windowVisible then
-		return
-	end
-	if animated then
-		tween(windowScale, 0.3, { Scale = baseScale }, Enum.EasingStyle.Quint)
-	else
-		windowScale.Scale = baseScale
-	end
-end
-
-setSizeMode = function(mode: string, silent: boolean?)
-	sizeMode = mode
-	applyScale(true)
-	refreshSizeChips()
-	if not silent then
-		notify("INFO", L("NotifSize"), L("NotifSizeDesc", { name = L("Size_" .. mode) }))
-	end
-end
-
-do
-	local camera = Workspace.CurrentCamera
-	if camera then
-		connect(camera:GetPropertyChangedSignal("ViewportSize"), function()
-			applyScale(false)
-		end)
-	end
-end
-
---------------------------------------------------------------------
--- MOSTRAR / OCULTAR / MINIMIZAR / FECHAR
---------------------------------------------------------------------
-local function setWindowVisible(visible: boolean)
-	if visible == windowVisible then
-		return
-	end
-	windowVisible = visible
-	if visible then
-		hub.Visible = true
-		windowScale.Scale = baseScale * 0.92
-		tween(windowScale, 0.25, { Scale = baseScale }, Enum.EasingStyle.Back)
-		tween(window, 0.25, { GroupTransparency = 0 })
-		tween(borderStroke, 0.25, { Transparency = 0 })
-	else
-		tween(window, 0.2, { GroupTransparency = 1 })
-		tween(borderStroke, 0.2, { Transparency = 1 })
-		tween(windowScale, 0.2, { Scale = baseScale * 0.92 }).Completed:Once(function()
-			if not windowVisible then
-				hub.Visible = false
-			end
-		end)
-	end
-end
-
--- Botão flutuante (essencial no mobile, onde não existe RightShift)
-do
-	local toggleStroke = stroke(R("Accent2"), 1.5)
-	local toggleButton = create("TextButton", {
-		Name = "Toggle",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 12, 0.5, 0),
-		Size = UDim2.fromOffset(44, 44),
-		BackgroundColor3 = R("Accent"),
-		AutoButtonColor = false,
-		BorderSizePixel = 0,
-		Font = Enum.Font.GothamBlack,
-		TextSize = 20,
-		TextColor3 = R("AccentText"),
-		Text = "B",
-		Parent = gui,
-	}, { create("UICorner", { CornerRadius = UDim.new(1, 0) }), toggleStroke })
-
-	connect(toggleButton.MouseButton1Click, function()
-		setWindowVisible(not windowVisible)
-	end)
-end
-
-local minimized = false
-
-connect(minimizeButton.MouseButton1Click, function()
-	minimized = not minimized
-	if minimized then
-		tween(hub, 0.25, { Size = UDim2.fromOffset(BASE_WIDTH, TOPBAR_HEIGHT + 2) }, Enum.EasingStyle.Quint).Completed:Once(function()
-			if minimized then
-				body.Visible = false
-			end
-		end)
-	else
-		body.Visible = true
-		tween(hub, 0.25, { Size = UDim2.fromOffset(BASE_WIDTH, BASE_HEIGHT) }, Enum.EasingStyle.Quint)
-	end
-end)
-
-local function destroyHub()
-	for _, loop in ipairs(loopTweens) do
-		loop:Cancel()
-	end
-	table.clear(loopTweens)
 	for _, connection in ipairs(connections) do
 		connection:Disconnect()
 	end
 	table.clear(connections)
-	table.clear(bindings)
-	table.clear(themedItems)
-	table.clear(gradientItems)
-	table.clear(miniFlags)
-	table.clear(refreshers)
 	gui:Destroy()
 end
+track(closeButton.MouseButton1Click:Connect(closeGui))
 
-connect(closeButton.MouseButton1Click, function()
-	tween(window, 0.2, { GroupTransparency = 1 })
-	tween(borderStroke, 0.2, { Transparency = 1 })
-	tween(windowScale, 0.2, { Scale = baseScale * 0.9 })
-	task.delay(0.22, destroyHub)
-end)
+-- Janela arrastável (mouse e toque)
+do
+	local dragging = false
+	local dragStart, startPos
 
-connect(UserInputService.InputBegan, function(input, gameProcessed)
-	if gameProcessed then
-		return
-	end
-	if input.KeyCode == Enum.KeyCode.RightShift then
-		setWindowVisible(not windowVisible)
-	end
-end)
+	track(window.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = window.Position
+		end
+	end))
 
---------------------------------------------------------------------
--- INICIALIZAÇÃO
---------------------------------------------------------------------
-baseScale = computeScale()
-notificationScale.Scale = math.clamp(baseScale, 0.75, 1.1)
-windowScale.Scale = baseScale * 0.88
+	track(UserInputService.InputChanged:Connect(function(input)
+		if not dragging then return end
+		if input.UserInputType == Enum.UserInputType.MouseMovement
+			or input.UserInputType == Enum.UserInputType.Touch then
+			local delta = input.Position - dragStart
+			window.Position = UDim2.new(
+				startPos.X.Scale, startPos.X.Offset + delta.X,
+				startPos.Y.Scale, startPos.Y.Offset + delta.Y
+			)
+		end
+	end))
 
-setLanguage(currentLanguage, true)
-setTheme("premium", true)
-setCategory(Categories[1].Id)
-selectTab("paid")
+	track(UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+		end
+	end))
+end
 
-opened = true
-tween(windowScale, 0.4, { Scale = baseScale }, Enum.EasingStyle.Back)
-tween(window, 0.3, { GroupTransparency = 0 })
+-- Responsividade
+updateScale()
+local camera = workspace.CurrentCamera
+if camera then
+	track(camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale))
+end
 
-task.delay(0.5, function()
-	if gui.Parent then
-		notify("INFO", L("NotifWelcome"), L("NotifWelcomeDesc"), 4)
-	end
-end)
+-- Animações
+applyLanguage()
+
+playTween(window, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { GroupTransparency = 0 })
+playTween(windowScale, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = windowScale.Scale / 0.9 })
+
+-- Borda com gradiente girando
+playTween(strokeGradient, TweenInfo.new(4, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1), { Rotation = 360 })
+
+-- Barra de carregamento em loop
+playTween(barFill, TweenInfo.new(1.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1), {
+	Position = UDim2.fromScale(1, 0),
+})
