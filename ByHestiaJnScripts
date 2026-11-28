@@ -1,8 +1,8 @@
 --!nonstrict
 --[[
 	BELLA HUB
-	Abas: Scripts Pagos, Scripts Grátis, UI Personalizada, Créditos
-	Temas: Premium Dark, Brasil, Estados Unidos, Jn Scripts (trocam ao vivo)
+	Abas: uma por jogo (Steal a Egg, TSB, JJS, MM2, Universal) + UI Personalizada + Créditos
+	Temas: Premium Dark, Brasil, Estados Unidos, Jn Scripts, Halloween (trocam ao vivo)
 	Idiomas: PT-BR / EN-US (trocam ao vivo)
 	Intro: logo dourado (3 barras + nome) antes do hub. Toque/clique pula.
 	Atalho: RightShift (PC) ou botão "B" flutuante (mobile) para ocultar/mostrar
@@ -119,8 +119,30 @@ local Themes = {
 			Color3.fromRGB(255, 208, 40),
 		},
 	},
+	halloween = {
+		Colors = {
+			Background = Color3.fromRGB(16, 8, 24),
+			Sidebar = Color3.fromRGB(22, 10, 32),
+			Card = Color3.fromRGB(32, 15, 42),
+			CardHover = Color3.fromRGB(52, 24, 62),
+			Stroke = Color3.fromRGB(120, 56, 16),
+			Text = Color3.fromRGB(255, 240, 225),
+			SubText = Color3.fromRGB(200, 160, 190),
+			Accent = Color3.fromRGB(255, 128, 26),
+			AccentText = Color3.fromRGB(30, 10, 0),
+			Accent2 = Color3.fromRGB(168, 96, 255),
+			Brand = Color3.fromRGB(255, 128, 26),
+		},
+		Gradient = {
+			Color3.fromRGB(255, 128, 26),
+			Color3.fromRGB(150, 70, 230),
+			Color3.fromRGB(140, 235, 70),
+			Color3.fromRGB(150, 70, 230),
+			Color3.fromRGB(255, 128, 26),
+		},
+	},
 }
-local ThemeOrder = { "premium", "brasil", "usa", "jn" }
+local ThemeOrder = { "premium", "brasil", "usa", "jn", "halloween" }
 
 -- Tabela viva: sempre contém as cores do tema ativo
 local Theme = table.clone(Themes.premium.Colors)
@@ -151,32 +173,62 @@ local BlockedColors = {
 	Accent2 = Color3.fromRGB(255, 110, 110),
 }
 
+-- Arco-íris dos botões RGB
+local RAINBOW = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 60, 60)),
+	ColorSequenceKeypoint.new(0.17, Color3.fromRGB(255, 190, 40)),
+	ColorSequenceKeypoint.new(0.34, Color3.fromRGB(90, 235, 90)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(50, 220, 255)),
+	ColorSequenceKeypoint.new(0.67, Color3.fromRGB(110, 110, 255)),
+	ColorSequenceKeypoint.new(0.84, Color3.fromRGB(240, 80, 240)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 60, 60)),
+})
+
+-- Cores da decoração de Halloween (tudo desenhado com Frames, sem emojis)
+local HW = {
+	Orange = Color3.fromRGB(255, 122, 24),
+	OrangeDark = Color3.fromRGB(205, 80, 6),
+	OrangeLight = Color3.fromRGB(255, 156, 56),
+	Glow = Color3.fromRGB(255, 224, 90),
+	Stem = Color3.fromRGB(86, 120, 40),
+	Lime = Color3.fromRGB(140, 235, 70),
+	Web = Color3.fromRGB(235, 235, 245),
+	Bat = Color3.fromRGB(78, 34, 108),
+	BatEye = Color3.fromRGB(255, 90, 40),
+	Moon = Color3.fromRGB(255, 224, 150),
+	MoonShade = Color3.fromRGB(240, 190, 110),
+	Ground = Color3.fromRGB(8, 4, 13),
+	Tomb = Color3.fromRGB(78, 58, 100),
+	TombLight = Color3.fromRGB(118, 96, 146),
+	SpiderBody = Color3.fromRGB(30, 16, 42),
+	SpiderLeg = Color3.fromRGB(120, 90, 160),
+}
+
 --------------------------------------------------------------------
 -- LOCALIZAÇÃO CENTRALIZADA
 --------------------------------------------------------------------
 local Localization = {
 	["pt-BR"] = {
-		PaidScripts = "Scripts Pagos",
-		FreeScripts = "Scripts Grátis",
+		Tab_Steal = "Steal a Egg",
+		Tab_TSB = "TSB",
+		Tab_JJS = "JJS",
+		Tab_MM2 = "MM2",
+		Tab_Universal = "Universal",
 		CustomUI = "UI Personalizada",
 		Credits = "Créditos",
-		PaidDesc = "Scripts premium organizados por jogo.",
-		FreeDesc = "Scripts de terceiros. Use por sua conta e risco.",
+		Desc_Steal = "Os melhores e os médios scripts para Steal a Egg.",
+		Desc_Game = "Scripts disponíveis para este jogo.",
 		CustomDesc = "Personalize o tema e o tamanho da interface.",
 		CreditsDesc = "Quem está por trás do Bella Hub.",
-		PaidWarningTitle = "AVISO",
-		PaidWarning = "Os scripts Miranda e Lennon estão ruins (sem pegar ovos), por isso aparecem em vermelho. Quem tentar executar será expulso da experiência.",
+		Section_Best = "OS MELHORES",
+		Section_Medium = "OS MÉDIOS",
+		StealWarningTitle = "AVISO",
+		StealWarning = "Os scripts Miranda e Lennon estão ruins (sem pegar ovos), por isso aparecem em vermelho. Quem tentar executar será expulso da experiência.",
 		Execute = "Executar Script",
 		Running = "Executando...",
-		SearchPlaceholder = "Buscar script...",
-		NoResults = "Nenhum script encontrado.",
-		TagPaid = "PREMIUM",
+		TagBest = "MELHOR",
+		TagMedium = "MÉDIO",
 		TagFree = "GRÁTIS",
-		TagBad = "RUIM",
-		Cat_TSB = "TSB",
-		Cat_JJS = "JJS",
-		Cat_MM2 = "MM2",
-		Cat_Universal = "Universal",
 		Game_StealAnEgg = "Steal a Egg",
 		Game_TSB = "The Strongest Battlegrounds",
 		Game_JJS = "Jujutsu Shenanigans",
@@ -191,6 +243,8 @@ local Localization = {
 		Theme_usa_desc = "Vermelho, branco e azul com a bandeira dos EUA.",
 		Theme_jn = "Jn Scripts",
 		Theme_jn_desc = "Amarelo e vermelho com a foto de fundo da Jn Scripts.",
+		Theme_halloween = "Halloween",
+		Theme_halloween_desc = "Noite assombrada com teias, abóboras, aranhas e morcegos.",
 		Apply = "Aplicar",
 		Active = "Ativo",
 		SizeTitle = "TAMANHO DA INTERFACE",
@@ -220,27 +274,26 @@ local Localization = {
 		NotifWelcomeDesc = "Use o botão B ou RightShift para ocultar e mostrar.",
 	},
 	["en-US"] = {
-		PaidScripts = "Paid Scripts",
-		FreeScripts = "Free Scripts",
+		Tab_Steal = "Steal a Egg",
+		Tab_TSB = "TSB",
+		Tab_JJS = "JJS",
+		Tab_MM2 = "MM2",
+		Tab_Universal = "Universal",
 		CustomUI = "Custom UI",
 		Credits = "Credits",
-		PaidDesc = "Premium scripts organized by game.",
-		FreeDesc = "Third-party scripts. Use at your own risk.",
+		Desc_Steal = "The best and the medium scripts for Steal a Egg.",
+		Desc_Game = "Scripts available for this game.",
 		CustomDesc = "Customize the theme and the interface size.",
 		CreditsDesc = "The one behind Bella Hub.",
-		PaidWarningTitle = "NOTICE",
-		PaidWarning = "The Miranda and Lennon scripts are bad (they don't collect eggs), so they are shown in red. Anyone who tries to execute them will be kicked from the experience.",
+		Section_Best = "THE BEST",
+		Section_Medium = "THE MEDIUM",
+		StealWarningTitle = "NOTICE",
+		StealWarning = "The Miranda and Lennon scripts are bad (they don't collect eggs), so they are shown in red. Anyone who tries to execute them will be kicked from the experience.",
 		Execute = "Execute Script",
 		Running = "Executing...",
-		SearchPlaceholder = "Search script...",
-		NoResults = "No scripts found.",
-		TagPaid = "PREMIUM",
+		TagBest = "BEST",
+		TagMedium = "MEDIUM",
 		TagFree = "FREE",
-		TagBad = "BAD",
-		Cat_TSB = "TSB",
-		Cat_JJS = "JJS",
-		Cat_MM2 = "MM2",
-		Cat_Universal = "Universal",
 		Game_StealAnEgg = "Steal a Egg",
 		Game_TSB = "The Strongest Battlegrounds",
 		Game_JJS = "Jujutsu Shenanigans",
@@ -255,6 +308,8 @@ local Localization = {
 		Theme_usa_desc = "Red, white and blue with the flag of the USA.",
 		Theme_jn = "Jn Scripts",
 		Theme_jn_desc = "Yellow and red with the Jn Scripts background photo.",
+		Theme_halloween = "Halloween",
+		Theme_halloween_desc = "Haunted night with cobwebs, pumpkins, spiders and bats.",
 		Apply = "Apply",
 		Active = "Active",
 		SizeTitle = "INTERFACE SIZE",
@@ -300,86 +355,101 @@ local function L(key: string, vars: { [string]: any }?): string
 end
 
 --------------------------------------------------------------------
--- DADOS DOS SCRIPTS
+-- DADOS: JOGOS E SCRIPTS
 --------------------------------------------------------------------
--- Blocked = true: o script NÃO é executado; quem clicar é expulso da experiência.
-local PaidScripts = {
+-- Uma aba por jogo
+local Games = {
+	{ Id = "steal", TabKey = "Tab_Steal", TitleKey = "Game_StealAnEgg", DescKey = "Desc_Steal", Icon = "S" },
+	{ Id = "tsb", TabKey = "Tab_TSB", TitleKey = "Game_TSB", DescKey = "Desc_Game", Icon = "T" },
+	{ Id = "jjs", TabKey = "Tab_JJS", TitleKey = "Game_JJS", DescKey = "Desc_Game", Icon = "J" },
+	{ Id = "mm2", TabKey = "Tab_MM2", TitleKey = "Game_MM2", DescKey = "Desc_Game", Icon = "M" },
+	{ Id = "universal", TabKey = "Tab_Universal", TitleKey = "Game_Universal", DescKey = "Desc_Game", Icon = "U" },
+}
+
+local GameById = {}
+for _, info in ipairs(Games) do
+	GameById[info.Id] = info
+end
+
+-- Rgb = true: botão de executar com arco-íris animado
+-- Blocked = true: o script NÃO é executado; quem clicar é expulso da experiência
+local Scripts = {
+	-- Steal a Egg: os melhores
 	{
 		Id = "iridium",
 		Name = "Iridium Hub",
-		GameKey = "Game_StealAnEgg",
+		Game = "steal",
+		Section = "best",
+		TagKey = "TagBest",
+		Rgb = true,
 		Url = "https://iridiumon.top/loader",
 	},
 	{
-		Id = "lennon",
-		Name = "Lennon",
-		GameKey = "Game_StealAnEgg",
-		Blocked = true,
+		Id = "besthub",
+		Name = "Best Hub",
+		Game = "steal",
+		Section = "best",
+		TagKey = "TagBest",
+		Rgb = true,
+		Url = "https://raw.githubusercontent.com/tienkhanh1/spicy/main/Chilli.lua",
 	},
-	{
-		Id = "miranda",
-		Name = "Miranda",
-		GameKey = "Game_StealAnEgg",
-		Blocked = true,
-	},
-}
-
-local Categories = {
-	{ Id = "TSB", LabelKey = "Cat_TSB", GameKey = "Game_TSB", Width = 56 },
-	{ Id = "JJS", LabelKey = "Cat_JJS", GameKey = "Game_JJS", Width = 56 },
-	{ Id = "MM2", LabelKey = "Cat_MM2", GameKey = "Game_MM2", Width = 56 },
-	{ Id = "Universal", LabelKey = "Cat_Universal", GameKey = "Game_Universal", Width = 92 },
-}
-
-local FreeScripts = {
+	-- Steal a Egg: os médios
+	{ Id = "lennon", Name = "Lennon", Game = "steal", Section = "medium", TagKey = "TagMedium", Blocked = true },
+	{ Id = "miranda", Name = "Miranda", Game = "steal", Section = "medium", TagKey = "TagMedium", Blocked = true },
+	-- The Strongest Battlegrounds
 	{
 		Id = "kittyware",
 		Name = "Kitty Ware",
-		Category = "TSB",
-		GameKey = "Game_TSB",
+		Game = "tsb",
+		TagKey = "TagFree",
+		Rgb = true,
 		-- Discord do autor: discord.gg/ebKdZTmvrR
 		Url = "https://raw.githubusercontent.com/0mam0ri/KittyWare/refs/heads/main/obf.lua",
 	},
 	{
 		Id = "kamui",
 		Name = "Kamui Custom Dash",
-		Category = "TSB",
-		GameKey = "Game_TSB",
+		Game = "tsb",
+		TagKey = "TagFree",
 		Url = "https://api.jnkie.com/api/v1/luascripts/public/bd4d4dab8e75f0888883bcbd48246c23037639f756120d2fc14946d4169140c2/download",
 	},
 	{
 		Id = "pingspoofer",
 		Name = "Ping Spoofer",
-		Category = "TSB",
-		GameKey = "Game_TSB",
+		Game = "tsb",
+		TagKey = "TagFree",
 		Url = "https://pastefy.app/fYbGrH61/raw",
 	},
+	-- Jujutsu Shenanigans
 	{
 		Id = "blackflash",
 		Name = "Black Flash Itadori",
-		Category = "JJS",
-		GameKey = "Game_JJS",
+		Game = "jjs",
+		TagKey = "TagFree",
 		Url = "https://raw.githubusercontent.com/houseguynew/jjs-scripts/refs/heads/main/auto%20bf%20chain%20v1.txt",
 	},
+	-- Murder Mystery 2
 	{
 		Id = "honeylua",
 		Name = "HoneyLua",
-		Category = "MM2",
-		GameKey = "Game_MM2",
+		Game = "mm2",
+		TagKey = "TagFree",
 		Url = "https://api.honeylua.com/loader",
 	},
+	-- Universal
 	{
 		Id = "avatarfree",
 		Name = "Avatar Free",
-		Category = "Universal",
-		GameKey = "Game_Universal",
+		Game = "universal",
+		TagKey = "TagFree",
+		Rgb = true,
 		Url = "https://api.lyraez.lol/loader",
 	},
 	{
 		Id = "hitbox",
 		Name = "Hitbox All Game",
-		Category = "Universal",
-		GameKey = "Game_Universal",
+		Game = "universal",
+		TagKey = "TagFree",
 		Url = "https://pastebin.com/raw/LWuVzYJY",
 	},
 }
@@ -389,11 +459,12 @@ local FreeScripts = {
 --------------------------------------------------------------------
 local connections = {}
 local loopTweens = {}
+local halloweenLoops = {} -- animações do Halloween (só rodam com o tema ativo)
 local themedItems = {} -- { Instance, Property, Role }
 local gradientItems = {} -- UIGradients que seguem o tema
 local miniFlags = {} -- { Flag, Kind }
 local refreshers = {} -- funções que reaplicam estados (selecionado, ativo...)
-local translucentSurfaces = {} -- painéis que ficam translúcidos quando há foto de fundo
+local translucentSurfaces = {} -- painéis que ficam translúcidos com foto/cenário de fundo
 
 local function connect(signal, callback)
 	local connection = signal:Connect(callback)
@@ -450,7 +521,7 @@ local function addRefresher(callback)
 	table.insert(refreshers, callback)
 end
 
--- Registra um painel que fica translúcido quando a foto de fundo está ativa
+-- Registra um painel que fica translúcido quando há foto/cenário de fundo
 local function registerSurface(frame: GuiObject)
 	table.insert(translucentSurfaces, frame)
 	return frame
@@ -502,6 +573,25 @@ local function pulseTween(instance: Instance, duration: number, goal: { [string]
 		goal
 	)
 	looping:Play()
+	table.insert(loopTweens, looping)
+	return looping
+end
+
+-- Gira um UIGradient continuamente (botões RGB)
+local function spinGradient(gradient: UIGradient, seconds: number)
+	local spin = TweenService:Create(
+		gradient,
+		TweenInfo.new(seconds, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1),
+		{ Rotation = 360 }
+	)
+	spin:Play()
+	table.insert(loopTweens, spin)
+end
+
+-- Animação do Halloween: criada parada; roda só quando o tema está ativo
+local function haloLoop(instance: Instance, info: TweenInfo, goal: { [string]: any })
+	local looping = TweenService:Create(instance, info, goal)
+	table.insert(halloweenLoops, looping)
 	table.insert(loopTweens, looping)
 	return looping
 end
@@ -813,6 +903,319 @@ local function buildJnBadge(parent: Instance, width: number, props: { [string]: 
 end
 
 --------------------------------------------------------------------
+-- HALLOWEEN: peças desenhadas com Frames (teias, abóboras, aranhas, morcegos)
+--------------------------------------------------------------------
+-- Elipse/círculo centralizado em (x, y)
+local function blob(parent: Instance, x: number, y: number, w: number, h: number, color: Color3, transparency: number?, zIndex: number?)
+	return create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(x, y),
+		Size = UDim2.fromOffset(w, h),
+		BackgroundColor3 = color,
+		BackgroundTransparency = transparency or 0,
+		BorderSizePixel = 0,
+		ZIndex = zIndex or 1,
+		Parent = parent,
+	}, { create("UICorner", { CornerRadius = UDim.new(0.5, 0) }) })
+end
+
+-- Linha reta entre dois pontos (Frame girado)
+local function line(parent: Instance, x1: number, y1: number, x2: number, y2: number, thickness: number, color: Color3, transparency: number?, zIndex: number?)
+	local dx, dy = x2 - x1, y2 - y1
+	local length = math.sqrt(dx * dx + dy * dy)
+	return create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset((x1 + x2) / 2, (y1 + y2) / 2),
+		Size = UDim2.fromOffset(length, thickness),
+		Rotation = math.deg(math.atan2(dy, dx)),
+		BackgroundColor3 = color,
+		BackgroundTransparency = transparency or 0,
+		BorderSizePixel = 0,
+		ZIndex = zIndex or 1,
+		Parent = parent,
+	})
+end
+
+-- Abóbora acesa: lóbulos, caule, olhos, nariz e boca com dentes
+local function buildPumpkin(parent: Instance, size: number, props: { [string]: any }?, flicker: boolean?)
+	local w = size
+	local h = math.floor(size * 0.84)
+	local holder = create("Frame", {
+		Name = "Pumpkin",
+		Size = UDim2.fromOffset(w, h),
+		BackgroundTransparency = 1,
+		Parent = parent,
+	})
+	for key, value in pairs(props or {}) do
+		holder[key] = value
+	end
+
+	local glow = blob(holder, w * 0.5, h * 0.55, w * 1.35, h * 1.25, HW.Orange, 0.88, 0)
+	if flicker then
+		haloLoop(
+			glow,
+			TweenInfo.new(0.6 + (size % 5) * 0.12, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ BackgroundTransparency = 0.74 }
+		)
+	end
+
+	-- lóbulos (de trás para a frente)
+	blob(holder, w * 0.2, h * 0.58, w * 0.4, h * 0.84, HW.OrangeDark, 0, 1)
+	blob(holder, w * 0.8, h * 0.58, w * 0.4, h * 0.84, HW.OrangeDark, 0, 1)
+	blob(holder, w * 0.34, h * 0.56, w * 0.48, h * 0.94, HW.Orange, 0, 2)
+	blob(holder, w * 0.66, h * 0.56, w * 0.48, h * 0.94, HW.Orange, 0, 2)
+	blob(holder, w * 0.5, h * 0.56, w * 0.4, h * 0.98, HW.OrangeLight, 0, 3)
+
+	-- caule
+	create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.fromOffset(w * 0.52, h * 0.16),
+		Size = UDim2.fromOffset(math.max(2, w * 0.12), math.max(3, h * 0.2)),
+		Rotation = 14,
+		BackgroundColor3 = HW.Stem,
+		BorderSizePixel = 0,
+		ZIndex = 1,
+		Parent = holder,
+	}, { corner(2) })
+
+	-- olhos (losangos acesos) e nariz
+	local eye = math.max(3, w * 0.13)
+	for _, ex in ipairs({ 0.36, 0.64 }) do
+		create("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(w * ex, h * 0.46),
+			Size = UDim2.fromOffset(eye, eye),
+			Rotation = 45,
+			BackgroundColor3 = HW.Glow,
+			BorderSizePixel = 0,
+			ZIndex = 4,
+			Parent = holder,
+		})
+	end
+	create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(w * 0.5, h * 0.6),
+		Size = UDim2.fromOffset(eye * 0.55, eye * 0.55),
+		Rotation = 45,
+		BackgroundColor3 = HW.Glow,
+		BorderSizePixel = 0,
+		ZIndex = 4,
+		Parent = holder,
+	})
+
+	-- boca com dentes
+	create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(w * 0.5, h * 0.77),
+		Size = UDim2.fromOffset(w * 0.5, math.max(3, h * 0.15)),
+		BackgroundColor3 = HW.Glow,
+		BorderSizePixel = 0,
+		ZIndex = 4,
+		Parent = holder,
+	}, { corner(math.max(2, math.floor(h * 0.06))) })
+	for _, tooth in ipairs({ { 0.42, 0.7 }, { 0.58, 0.84 } }) do
+		create("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(w * tooth[1], h * tooth[2]),
+			Size = UDim2.fromOffset(math.max(2, w * 0.07), math.max(2, h * 0.08)),
+			BackgroundColor3 = HW.OrangeDark,
+			BorderSizePixel = 0,
+			ZIndex = 5,
+			Parent = holder,
+		})
+	end
+
+	return holder
+end
+
+-- Teia de aranha em um canto (dirX/dirY = +1 ou -1 indicam a direção a partir do canto)
+local function buildWeb(parent: Instance, cornerX: number, cornerY: number, radius: number, dirX: number, dirY: number)
+	local strands = 6
+	local rings = 4
+	local alpha = 0.5
+
+	local function point(strandIndex: number, distance: number)
+		local angle = math.rad((strandIndex / (strands - 1)) * 90)
+		return cornerX + dirX * math.cos(angle) * distance, cornerY + dirY * math.sin(angle) * distance
+	end
+
+	for strand = 0, strands - 1 do
+		local x, y = point(strand, radius)
+		line(parent, cornerX, cornerY, x, y, 1, HW.Web, alpha + 0.1)
+	end
+	for ring = 1, rings do
+		local distance = radius * ring / rings
+		for strand = 0, strands - 2 do
+			local x1, y1 = point(strand, distance)
+			local x2, y2 = point(strand + 1, distance)
+			-- o fio entre duas linhas "cede" um pouco em direção ao canto
+			local mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+			mx += (cornerX - mx) * 0.22
+			my += (cornerY - my) * 0.22
+			line(parent, x1, y1, mx, my, 1, HW.Web, alpha)
+			line(parent, mx, my, x2, y2, 1, HW.Web, alpha)
+		end
+	end
+end
+
+-- Aranha pendurada por um fio (o fio sobe além da tela e é cortado pelo CanvasGroup)
+local function buildSpider(parent: Instance, x: number)
+	local holder = create("Frame", {
+		Name = "Spider",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromOffset(x, 10),
+		Size = UDim2.fromOffset(30, 26),
+		BackgroundTransparency = 1,
+		Parent = parent,
+	})
+
+	create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.fromOffset(15, 6),
+		Size = UDim2.fromOffset(1, 240),
+		BackgroundColor3 = HW.Web,
+		BackgroundTransparency = 0.45,
+		BorderSizePixel = 0,
+		ZIndex = 1,
+		Parent = holder,
+	})
+
+	-- pernas (4 de cada lado, com "joelho")
+	for _, side in ipairs({ -1, 1 }) do
+		for leg = 1, 4 do
+			local rootX, rootY = 15 + side * 3, 11 + (leg - 2.5) * 1.6
+			local kneeX, kneeY = 15 + side * (7 + leg * 1.3), 5 + (leg - 1) * 3.2
+			local footX, footY = 15 + side * (11.5 + leg * 0.9), 10 + (leg - 1) * 4.2
+			line(holder, rootX, rootY, kneeX, kneeY, 1.2, HW.SpiderLeg, 0, 1)
+			line(holder, kneeX, kneeY, footX, footY, 1.2, HW.SpiderLeg, 0, 1)
+		end
+	end
+
+	-- corpo, cabeça e olhos
+	local abdomen = blob(holder, 15, 15, 14, 12, HW.SpiderBody, 0, 2)
+	create("UIStroke", {
+		Color = Color3.fromRGB(170, 120, 235),
+		Thickness = 1,
+		Transparency = 0.35,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Parent = abdomen,
+	})
+	blob(holder, 15, 7, 8, 8, HW.SpiderBody, 0, 3)
+	blob(holder, 13, 6, 2, 2, Color3.fromRGB(255, 60, 40), 0, 4)
+	blob(holder, 17, 6, 2, 2, Color3.fromRGB(255, 60, 40), 0, 4)
+
+	return holder
+end
+
+-- Morcego com asas recortadas que batem (as asas são colunas de Frames)
+local function buildBat(parent: Instance, width: number)
+	local height = math.floor(width * 0.55)
+	local bat = create("Frame", {
+		Name = "Bat",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = UDim2.fromOffset(width, height),
+		BackgroundTransparency = 1,
+		Parent = parent,
+	})
+
+	-- corpo, cabeça, orelhas e olhos
+	blob(bat, width / 2, height * 0.55, width * 0.13, height * 0.62, HW.Bat, 0, 3)
+	blob(bat, width / 2, height * 0.28, width * 0.12, width * 0.12, HW.Bat, 0, 3)
+	for _, side in ipairs({ -1, 1 }) do
+		create("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(width / 2 + side * width * 0.045, height * 0.18),
+			Size = UDim2.fromOffset(width * 0.05, width * 0.05),
+			Rotation = 45,
+			BackgroundColor3 = HW.Bat,
+			BorderSizePixel = 0,
+			ZIndex = 3,
+			Parent = bat,
+		})
+		blob(bat, width / 2 + side * width * 0.03, height * 0.3, 2, 2, HW.BatEye, 0, 4)
+	end
+
+	-- asas
+	local wingWidth = width * 0.44
+	local columns = math.max(6, math.floor(wingWidth / 2.2))
+	local columnWidth = wingWidth / columns
+	for _, side in ipairs({ 1, -1 }) do
+		local wing = create("Frame", {
+			Name = "Wing",
+			AnchorPoint = Vector2.new(side == 1 and 0 or 1, 0.5),
+			Position = UDim2.fromOffset(width / 2 + side * width * 0.05, height * 0.5),
+			Size = UDim2.fromOffset(wingWidth, height),
+			BackgroundTransparency = 1,
+			Rotation = side == 1 and -18 or 18,
+			ZIndex = 2,
+			Parent = bat,
+		})
+
+		for column = 0, columns - 1 do
+			local u = (column + 0.5) / columns -- 0 = corpo, 1 = ponta da asa
+			local top = height * (0.40 - 0.40 * u ^ 0.8)
+			local bottom = height * 0.80 * (1 - u ^ 1.5) - height * 0.12 * math.abs(math.sin(u * math.pi * 3))
+			if bottom - top >= 1 then
+				local offsetX = (side == 1) and (u * wingWidth - columnWidth / 2) or (wingWidth - u * wingWidth - columnWidth / 2)
+				create("Frame", {
+					Position = UDim2.fromOffset(offsetX, top),
+					Size = UDim2.fromOffset(columnWidth + 0.7, bottom - top),
+					BackgroundColor3 = HW.Bat,
+					BorderSizePixel = 0,
+					Parent = wing,
+				})
+			end
+		end
+
+		haloLoop(
+			wing,
+			TweenInfo.new(0.22 + (width % 3) * 0.03, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ Rotation = side == 1 and 16 or -16 }
+		)
+	end
+
+	return bat
+end
+
+-- Prévia do tema Halloween: céu roxo, lua e abóbora
+local function buildHalloweenBadge(parent: Instance, width: number, props: { [string]: any }?)
+	local height = math.floor(width * 0.7 + 0.5)
+	local badge = create("CanvasGroup", {
+		Name = "Badge_halloween",
+		Size = UDim2.fromOffset(width, height),
+		BackgroundColor3 = Color3.fromRGB(30, 12, 46),
+		BorderSizePixel = 0,
+		Parent = parent,
+	}, {
+		corner(math.max(2, math.floor(width / 16))),
+		create("Frame", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BorderSizePixel = 0,
+		}, {
+			create("UIGradient", {
+				Rotation = 90,
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 9, 38)),
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(104, 42, 62)),
+				}),
+			}),
+		}),
+	})
+	for key, value in pairs(props or {}) do
+		badge[key] = value
+	end
+
+	blob(badge, width * 0.78, height * 0.28, width * 0.22, width * 0.22, HW.Moon, 0, 1)
+	blob(badge, width * 0.5, height + 8, width * 1.3, height * 0.5, HW.Ground, 0, 1)
+	buildPumpkin(badge, width * 0.46, {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.fromOffset(width * 0.42, height - 3),
+	})
+	return badge
+end
+
+--------------------------------------------------------------------
 -- NOTIFICAÇÕES
 --------------------------------------------------------------------
 local notificationContainer = create("Frame", {
@@ -1037,16 +1440,236 @@ local backgroundImage = create("ImageLabel", {
 	Parent = window,
 })
 
+-- Halloween: cenário atrás do hub e decoração na frente (ambos só visíveis no tema Halloween)
+local halloweenBackdrop = create("CanvasGroup", {
+	Name = "HalloweenBackdrop",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	GroupTransparency = 1,
+	Visible = false,
+	ZIndex = 0,
+	Parent = window,
+})
+
+local halloweenFront = create("CanvasGroup", {
+	Name = "HalloweenFront",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	GroupTransparency = 1,
+	Visible = false,
+	ZIndex = 8,
+	Parent = window,
+})
+
+-- Cenário: céu degradê, estrelas, lua, colinas, lápides e árvore seca
+do
+	create("Frame", {
+		Name = "Sky",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BorderSizePixel = 0,
+		Parent = halloweenBackdrop,
+	}, {
+		create("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 9, 38)),
+				ColorSequenceKeypoint.new(0.65, Color3.fromRGB(58, 22, 70)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(104, 42, 62)),
+			}),
+		}),
+	})
+
+	local rng = Random.new(31)
+	for index = 1, 28 do
+		local starSize = rng:NextInteger(1, 2)
+		local star = blob(
+			halloweenBackdrop,
+			rng:NextInteger(8, BASE_WIDTH - 8),
+			rng:NextInteger(6, 250),
+			starSize,
+			starSize,
+			HW.Moon,
+			rng:NextNumber(0.1, 0.5),
+			1
+		)
+		if index % 4 == 0 then
+			haloLoop(
+				star,
+				TweenInfo.new(rng:NextNumber(0.8, 1.8), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+				{ BackgroundTransparency = 0.9 }
+			)
+		end
+	end
+
+	-- lua com brilho e crateras
+	blob(halloweenBackdrop, 606, 132, 210, 210, HW.Orange, 0.93, 1)
+	blob(halloweenBackdrop, 606, 132, 150, 150, HW.Orange, 0.86, 1)
+	blob(halloweenBackdrop, 606, 132, 96, 96, HW.Moon, 0, 2)
+	blob(halloweenBackdrop, 588, 122, 18, 18, HW.MoonShade, 0.35, 3)
+	blob(halloweenBackdrop, 624, 148, 13, 13, HW.MoonShade, 0.35, 3)
+	blob(halloweenBackdrop, 612, 108, 8, 8, HW.MoonShade, 0.4, 3)
+	blob(halloweenBackdrop, 590, 150, 10, 10, HW.MoonShade, 0.45, 3)
+
+	-- colinas
+	for _, hill in ipairs({ { 40, 250, 80 }, { 170, 280, 96 }, { 310, 240, 78 }, { 450, 290, 100 }, { 590, 250, 84 }, { 700, 270, 92 } }) do
+		blob(halloweenBackdrop, hill[1], 462, hill[2], hill[3], HW.Ground, 0, 2)
+	end
+
+	-- lápides com cruz
+	local function tombstone(x: number, baseY: number, w: number, h: number)
+		local bodyHeight = h - w / 2
+		create("Frame", {
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.fromOffset(x, baseY),
+			Size = UDim2.fromOffset(w, bodyHeight),
+			BackgroundColor3 = HW.Tomb,
+			BorderSizePixel = 0,
+			ZIndex = 3,
+			Parent = halloweenBackdrop,
+		})
+		blob(halloweenBackdrop, x, baseY - bodyHeight, w, w, HW.Tomb, 0, 3)
+		create("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(x, baseY - bodyHeight - w * 0.05),
+			Size = UDim2.fromOffset(2, w * 0.6),
+			BackgroundColor3 = HW.TombLight,
+			BorderSizePixel = 0,
+			ZIndex = 4,
+			Parent = halloweenBackdrop,
+		})
+		create("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(x, baseY - bodyHeight),
+			Size = UDim2.fromOffset(w * 0.4, 2),
+			BackgroundColor3 = HW.TombLight,
+			BorderSizePixel = 0,
+			ZIndex = 4,
+			Parent = halloweenBackdrop,
+		})
+	end
+	tombstone(250, 446, 22, 32)
+	tombstone(420, 444, 26, 36)
+	tombstone(540, 447, 20, 28)
+
+	-- árvore seca
+	line(halloweenBackdrop, 680, 460, 678, 392, 5, HW.Ground, 0, 3)
+	line(halloweenBackdrop, 678, 412, 650, 382, 3, HW.Ground, 0, 3)
+	line(halloweenBackdrop, 678, 402, 706, 372, 3, HW.Ground, 0, 3)
+	line(halloweenBackdrop, 664, 396, 646, 362, 2, HW.Ground, 0, 3)
+	line(halloweenBackdrop, 690, 388, 712, 356, 2, HW.Ground, 0, 3)
+	line(halloweenBackdrop, 650, 382, 632, 376, 2, HW.Ground, 0, 3)
+end
+
+-- Decoração da frente: teias, gosma pingando, aranhas, morcegos e abóboras
+do
+	buildWeb(halloweenFront, 0, 0, 96, 1, 1)
+	buildWeb(halloweenFront, BASE_WIDTH, 0, 96, -1, 1)
+	buildWeb(halloweenFront, 0, BASE_HEIGHT, 64, 1, -1)
+	buildWeb(halloweenFront, BASE_WIDTH, BASE_HEIGHT, 64, -1, -1)
+
+	-- gosma verde pingando da barra superior
+	local dripRng = Random.new(5)
+	local dripX = 176
+	while dripX < BASE_WIDTH - 10 do
+		create("Frame", {
+			Position = UDim2.fromOffset(dripX, TOPBAR_HEIGHT - 1),
+			Size = UDim2.fromOffset(7, dripRng:NextInteger(6, 15)),
+			BackgroundColor3 = HW.Lime,
+			BorderSizePixel = 0,
+			ZIndex = 3,
+			Parent = halloweenFront,
+		}, { corner(3) })
+		dripX += dripRng:NextInteger(22, 46)
+	end
+
+	-- aranhas descendo pelos fios
+	for _, spec in ipairs({ { 300, 6, 22, 2.6 }, { 392, 10, 26, 3.2 }, { 478, 4, 20, 2.9 } }) do
+		local spider = buildSpider(halloweenFront, spec[1])
+		spider.Position = UDim2.fromOffset(spec[1], spec[2])
+		haloLoop(
+			spider,
+			TweenInfo.new(spec[4], Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ Position = UDim2.fromOffset(spec[1], spec[3]) }
+		)
+	end
+
+	-- morcegos voando de um lado ao outro
+	for _, spec in ipairs({
+		{ width = 44, y = 28, duration = 9, from = -40, to = BASE_WIDTH + 40, bob = 6 },
+		{ width = 36, y = 236, duration = 13, from = BASE_WIDTH + 40, to = -40, bob = 10 },
+		{ width = 30, y = 330, duration = 17, from = -40, to = BASE_WIDTH + 40, bob = 8 },
+	}) do
+		local flight = create("Frame", {
+			Name = "BatFlight",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(spec.from, spec.y),
+			Size = UDim2.fromOffset(spec.width, math.floor(spec.width * 0.55)),
+			BackgroundTransparency = 1,
+			Parent = halloweenFront,
+		})
+		local bat = buildBat(flight, spec.width)
+		bat.Position = UDim2.fromScale(0.5, 0.5)
+		haloLoop(
+			flight,
+			TweenInfo.new(spec.duration, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1),
+			{ Position = UDim2.fromOffset(spec.to, spec.y) }
+		)
+		haloLoop(
+			bat,
+			TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ Position = UDim2.new(0.5, 0, 0.5, spec.bob) }
+		)
+	end
+
+	-- canteiro de abóboras acesas no pé da barra lateral
+	buildPumpkin(halloweenFront, 38, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(30, 396) }, true)
+	buildPumpkin(halloweenFront, 28, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(72, 396) }, true)
+	buildPumpkin(halloweenFront, 34, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(114, 397) }, true)
+end
+
 local function refreshBackground()
-	local active = currentTheme == "jn" and backgroundImage.Image ~= ""
-	tween(backgroundImage, 0.4, { ImageTransparency = active and 0.45 or 1 })
+	local photoActive = currentTheme == "jn" and backgroundImage.Image ~= ""
+	local halloweenActive = currentTheme == "halloween"
+	tween(backgroundImage, 0.4, { ImageTransparency = photoActive and 0.45 or 1 })
+
+	local panelTransparency = 0
+	if photoActive then
+		panelTransparency = 0.3
+	elseif halloweenActive then
+		panelTransparency = 0.36
+	end
 	for _, surface in ipairs(translucentSurfaces) do
 		if surface:IsDescendantOf(gui) then
-			tween(surface, 0.35, { BackgroundTransparency = active and 0.3 or 0 })
+			tween(surface, 0.35, { BackgroundTransparency = panelTransparency })
 		end
 	end
 end
 addRefresher(refreshBackground)
+
+local function refreshHalloween()
+	if currentTheme == "halloween" then
+		halloweenBackdrop.Visible = true
+		halloweenFront.Visible = true
+		tween(halloweenBackdrop, 0.5, { GroupTransparency = 0 })
+		tween(halloweenFront, 0.5, { GroupTransparency = 0 })
+		for _, loop in ipairs(halloweenLoops) do
+			loop:Play()
+		end
+	else
+		tween(halloweenBackdrop, 0.4, { GroupTransparency = 1 })
+		tween(halloweenFront, 0.4, { GroupTransparency = 1 }).Completed:Once(function()
+			if currentTheme ~= "halloween" then
+				halloweenBackdrop.Visible = false
+				halloweenFront.Visible = false
+				for _, loop in ipairs(halloweenLoops) do
+					loop:Pause()
+				end
+			end
+		end)
+	end
+end
+addRefresher(refreshHalloween)
 
 -- Borda luminosa animada
 local borderStroke = stroke(Color3.new(1, 1, 1), 2)
@@ -1095,7 +1718,7 @@ do
 	pulseTween(stripeGradient, 3, { Offset = Vector2.new(0.5, 0) })
 end
 
--- Marca (logo + nome + bandeira)
+-- Marca (logo + nome + bandeira/abóbora do tema)
 local brandRow = create("Frame", {
 	Name = "Brand",
 	Position = UDim2.fromOffset(16, 0),
@@ -1153,10 +1776,13 @@ refreshBrandTitle()
 do
 	local topbarBrasil = buildFlag("brasil", brandRow, 34, { LayoutOrder = 3 })
 	local topbarUsa = buildFlag("usa", brandRow, 34, { LayoutOrder = 3 })
+	local topbarPumpkin = buildPumpkin(brandRow, 30, { LayoutOrder = 3 })
 	table.insert(miniFlags, { Flag = topbarBrasil, Kind = "brasil" })
 	table.insert(miniFlags, { Flag = topbarUsa, Kind = "usa" })
+	table.insert(miniFlags, { Flag = topbarPumpkin, Kind = "halloween" })
 	topbarBrasil.Visible = false
 	topbarUsa.Visible = false
+	topbarPumpkin.Visible = false
 end
 
 -- Controles (idioma, minimizar, fechar)
@@ -1328,18 +1954,24 @@ local sidebar = registerSurface(create("Frame", {
 	}),
 }))
 
-local tabList = create("Frame", {
+-- Lista de abas (rolável, para caber todos os jogos)
+local tabList = create("ScrollingFrame", {
 	Name = "Tabs",
-	Position = UDim2.fromOffset(0, 16),
+	Position = UDim2.fromOffset(0, 14),
 	Size = UDim2.new(1, 0, 1, -84),
 	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ScrollBarThickness = 0,
+	ScrollingDirection = Enum.ScrollingDirection.Y,
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	CanvasSize = UDim2.new(),
 	Parent = sidebar,
 }, {
 	create("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 12) }),
-	create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
+	create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }),
 })
 
--- Cartão do usuário (com bandeira do tema)
+-- Cartão do usuário (com bandeira/abóbora do tema)
 do
 	local userCard = registerSurface(create("Frame", {
 		Name = "UserCard",
@@ -1379,10 +2011,13 @@ do
 	local flagProps = { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) }
 	local cardBrasil = buildFlag("brasil", userCard, 34, flagProps)
 	local cardUsa = buildFlag("usa", userCard, 34, flagProps)
+	local cardPumpkin = buildPumpkin(userCard, 36, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0) })
 	table.insert(miniFlags, { Flag = cardBrasil, Kind = "brasil" })
 	table.insert(miniFlags, { Flag = cardUsa, Kind = "usa" })
+	table.insert(miniFlags, { Flag = cardPumpkin, Kind = "halloween" })
 	cardBrasil.Visible = false
 	cardUsa.Visible = false
+	cardPumpkin.Visible = false
 end
 
 local content = create("Frame", {
@@ -1422,6 +2057,7 @@ local function createHeader(page: Instance, titleKey: string, descKey: string)
 		TextSize = 22,
 		TextColor3 = R("Text"),
 		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
 		Parent = page,
 	})
 	bind(title, titleKey)
@@ -1476,8 +2112,9 @@ local function createSectionLabel(parent: Instance, key: string, order: number)
 	return label
 end
 
-local function createCard(parent: Instance, entry, order: number, tagKey: string)
+local function createCard(parent: Instance, entry, order: number)
 	local blocked = entry.Blocked == true
+	local rgb = entry.Rgb == true and not blocked
 
 	-- Scripts bloqueados usam vermelho fixo; os demais seguem o tema
 	local function paint(role: string)
@@ -1497,9 +2134,6 @@ local function createCard(parent: Instance, entry, order: number, tagKey: string
 	end
 	local function hoverStroke()
 		return blocked and BlockedColors.StrokeHover or Theme.Accent
-	end
-	local function accentColor()
-		return blocked and BlockedColors.Accent or Theme.Accent
 	end
 
 	local cardStroke = stroke(paint("Stroke"), 1)
@@ -1547,8 +2181,9 @@ local function createCard(parent: Instance, entry, order: number, tagKey: string
 		TextColor3 = paint("Accent2"),
 		Parent = card,
 	}, { corner(6), stroke(paint("Accent2"), 1, 0.6) })
-	bind(tag, blocked and "TagBad" or tagKey)
+	bind(tag, entry.TagKey or "TagFree")
 
+	-- nome do jogo embaixo do nome do script
 	local gameLabel = create("TextLabel", {
 		Name = "GameName",
 		Position = UDim2.fromOffset(90, 41),
@@ -1561,27 +2196,36 @@ local function createCard(parent: Instance, entry, order: number, tagKey: string
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		Parent = card,
 	})
-	bind(gameLabel, entry.GameKey)
+	bind(gameLabel, GameById[entry.Game].TitleKey)
+
+	-- botão de executar: arco-íris animado (RGB) ou cor do tema
+	local executeGradient
+	if rgb then
+		executeGradient = create("UIGradient", { Color = RAINBOW, Rotation = 0 })
+		spinGradient(executeGradient, 3.5)
+	else
+		executeGradient = create("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(190, 190, 190)),
+		})
+	end
 
 	local executeButton = create("TextButton", {
 		Name = "Execute",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -14, 0.5, 0),
 		Size = UDim2.fromOffset(130, 36),
-		BackgroundColor3 = paint("Accent"),
+		BackgroundColor3 = rgb and Color3.new(1, 1, 1) or paint("Accent"),
 		AutoButtonColor = false,
 		BorderSizePixel = 0,
 		Font = Enum.Font.GothamBold,
 		TextSize = 13,
-		TextColor3 = paint("AccentText"),
+		TextColor3 = rgb and Color3.fromRGB(10, 10, 14) or paint("AccentText"),
 		Parent = card,
 	}, {
 		corner(10),
 		create("UIScale", { Name = "PressScale" }),
-		create("UIGradient", {
-			Rotation = 90,
-			Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(190, 190, 190)),
-		}),
+		executeGradient,
 	})
 	local executeBinding = bind(executeButton, "Execute")
 
@@ -1617,22 +2261,15 @@ local function createCard(parent: Instance, entry, order: number, tagKey: string
 	return card
 end
 
---------------------------------------------------------------------
--- ABA: SCRIPTS PAGOS
---------------------------------------------------------------------
-local paidPage = createPage("PaidPage")
-createHeader(paidPage, "PaidScripts", "PaidDesc")
-local paidScroll = createScroll(paidPage, UDim2.fromOffset(0, 58), UDim2.new(1, 0, 1, -58))
-
--- Aviso sobre os scripts ruins (vermelho fixo)
-do
+-- Aviso vermelho sobre Lennon e Miranda (cores fixas)
+local function createNotice(parent: Instance, order: number)
 	local notice = create("Frame", {
 		Name = "Notice",
-		LayoutOrder = 0,
+		LayoutOrder = order,
 		Size = UDim2.new(1, 0, 0, 72),
 		BackgroundColor3 = Color3.fromRGB(45, 12, 12),
 		BorderSizePixel = 0,
-		Parent = paidScroll,
+		Parent = parent,
 	}, {
 		corner(12),
 		stroke(BlockedColors.Stroke, 1, 0.2),
@@ -1664,7 +2301,7 @@ do
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = notice,
 	})
-	bind(noticeTitle, "PaidWarningTitle")
+	bind(noticeTitle, "StealWarningTitle")
 
 	local noticeText = create("TextLabel", {
 		Position = UDim2.fromOffset(54, 27),
@@ -1678,171 +2315,53 @@ do
 		TextYAlignment = Enum.TextYAlignment.Top,
 		Parent = notice,
 	})
-	bind(noticeText, "PaidWarning")
-end
+	bind(noticeText, "StealWarning")
 
-for index, entry in ipairs(PaidScripts) do
-	createCard(paidScroll, entry, index, "TagPaid")
+	return notice
 end
 
 --------------------------------------------------------------------
--- ABA: SCRIPTS GRÁTIS
+-- ABAS DOS JOGOS (uma página por jogo)
 --------------------------------------------------------------------
-local freePage = createPage("FreePage")
-createHeader(freePage, "FreeScripts", "FreeDesc")
+local gamePages = {}
 
-local chipHolder = create("Frame", {
-	Name = "Categories",
-	Position = UDim2.fromOffset(0, 58),
-	Size = UDim2.new(1, -170, 0, 30),
-	BackgroundTransparency = 1,
-	Parent = freePage,
-}, {
-	create("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		Padding = UDim.new(0, 6),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}),
-})
+for _, info in ipairs(Games) do
+	local page = createPage("Page_" .. info.Id)
+	createHeader(page, info.TitleKey, info.DescKey)
+	local scroll = createScroll(page, UDim2.fromOffset(0, 58), UDim2.new(1, 0, 1, -58))
 
-local searchStroke = stroke(R("Stroke"), 1)
-local searchBox = create("TextBox", {
-	Name = "Search",
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, 0, 0, 58),
-	Size = UDim2.fromOffset(160, 30),
-	BackgroundColor3 = R("Card"),
-	BorderSizePixel = 0,
-	ClearTextOnFocus = false,
-	Font = Enum.Font.Gotham,
-	TextSize = 13,
-	TextColor3 = R("Text"),
-	PlaceholderColor3 = R("SubText"),
-	Text = "",
-	TextXAlignment = Enum.TextXAlignment.Left,
-	Parent = freePage,
-}, {
-	corner(9),
-	searchStroke,
-	create("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
-})
-bind(searchBox, "SearchPlaceholder", "PlaceholderText")
+	local order = 0
+	local function nextOrder()
+		order += 1
+		return order
+	end
 
-local categoryTitle = create("TextLabel", {
-	Name = "CategoryTitle",
-	Position = UDim2.fromOffset(0, 96),
-	Size = UDim2.new(1, 0, 0, 16),
-	BackgroundTransparency = 1,
-	Font = Enum.Font.GothamMedium,
-	TextSize = 12,
-	TextColor3 = R("SubText"),
-	TextXAlignment = Enum.TextXAlignment.Left,
-	Parent = freePage,
-})
-local categoryTitleBinding = bind(categoryTitle, "Game_TSB")
+	if info.Id == "steal" then
+		-- Steal a Egg: separado entre os melhores e os médios
+		createSectionLabel(scroll, "Section_Best", nextOrder())
+		for _, entry in ipairs(Scripts) do
+			if entry.Game == "steal" and entry.Section == "best" then
+				createCard(scroll, entry, nextOrder())
+			end
+		end
 
-local freeScroll = createScroll(freePage, UDim2.fromOffset(0, 120), UDim2.new(1, 0, 1, -120))
-
-local emptyLabel = create("TextLabel", {
-	Name = "Empty",
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.65),
-	Size = UDim2.new(1, 0, 0, 20),
-	BackgroundTransparency = 1,
-	Font = Enum.Font.Gotham,
-	TextSize = 13,
-	TextColor3 = R("SubText"),
-	Visible = false,
-	Parent = freePage,
-})
-bind(emptyLabel, "NoResults")
-
-local freeCards = {}
-for index, entry in ipairs(FreeScripts) do
-	table.insert(freeCards, { Entry = entry, Card = createCard(freeScroll, entry, index, "TagFree") })
-end
-
-local selectedCategory = Categories[1].Id
-local chips = {}
-
-local function applyFilter()
-	local query = string.lower(searchBox.Text)
-	local shown = 0
-	for _, item in ipairs(freeCards) do
-		local matchesCategory = item.Entry.Category == selectedCategory
-		local matchesSearch = query == "" or string.find(string.lower(item.Entry.Name), query, 1, true) ~= nil
-		local visible = matchesCategory and matchesSearch
-		item.Card.Visible = visible
-		if visible then
-			shown += 1
+		createSectionLabel(scroll, "Section_Medium", nextOrder())
+		createNotice(scroll, nextOrder())
+		for _, entry in ipairs(Scripts) do
+			if entry.Game == "steal" and entry.Section == "medium" then
+				createCard(scroll, entry, nextOrder())
+			end
+		end
+	else
+		for _, entry in ipairs(Scripts) do
+			if entry.Game == info.Id then
+				createCard(scroll, entry, nextOrder())
+			end
 		end
 	end
-	emptyLabel.Visible = shown == 0
+
+	gamePages[info.Id] = page
 end
-
-local function refreshChips()
-	for id, chip in pairs(chips) do
-		local selected = id == selectedCategory
-		tween(chip.Button, 0.2, {
-			BackgroundColor3 = selected and Theme.Accent or Theme.Card,
-			TextColor3 = selected and Theme.AccentText or Theme.SubText,
-		})
-		tween(chip.Stroke, 0.2, { Color = selected and Theme.Accent or Theme.Stroke })
-	end
-end
-addRefresher(refreshChips)
-
-local function setCategory(categoryId: string)
-	selectedCategory = categoryId
-	for _, category in ipairs(Categories) do
-		if category.Id == categoryId then
-			categoryTitleBinding.Key = category.GameKey
-			applyBinding(categoryTitleBinding)
-		end
-	end
-	refreshChips()
-	applyFilter()
-end
-
-for index, category in ipairs(Categories) do
-	local chipStroke = stroke(Theme.Stroke, 1)
-	local chipButton = create("TextButton", {
-		Name = category.Id,
-		LayoutOrder = index,
-		Size = UDim2.fromOffset(category.Width, 30),
-		BackgroundColor3 = Theme.Card,
-		AutoButtonColor = false,
-		BorderSizePixel = 0,
-		Font = Enum.Font.GothamBold,
-		TextSize = 12,
-		TextColor3 = Theme.SubText,
-		Parent = chipHolder,
-	}, { corner(9), chipStroke })
-	bind(chipButton, category.LabelKey)
-	chips[category.Id] = { Button = chipButton, Stroke = chipStroke }
-
-	connect(chipButton.MouseEnter, function()
-		if selectedCategory ~= category.Id then
-			tween(chipButton, 0.15, { BackgroundColor3 = Theme.CardHover })
-		end
-	end)
-	connect(chipButton.MouseLeave, function()
-		if selectedCategory ~= category.Id then
-			tween(chipButton, 0.15, { BackgroundColor3 = Theme.Card })
-		end
-	end)
-	connect(chipButton.MouseButton1Click, function()
-		setCategory(category.Id)
-	end)
-end
-
-connect(searchBox:GetPropertyChangedSignal("Text"), applyFilter)
-connect(searchBox.Focused, function()
-	tween(searchStroke, 0.15, { Color = Theme.Accent })
-end)
-connect(searchBox.FocusLost, function()
-	tween(searchStroke, 0.15, { Color = Theme.Stroke })
-end)
 
 --------------------------------------------------------------------
 -- ABA: UI PERSONALIZADA
@@ -1885,6 +2404,8 @@ for index, themeId in ipairs(ThemeOrder) do
 		buildPremiumBadge(card, 76, previewProps)
 	elseif themeId == "jn" then
 		buildJnBadge(card, 76, previewProps)
+	elseif themeId == "halloween" then
+		buildHalloweenBadge(card, 76, previewProps)
 	else
 		buildFlag(themeId, card, 76, previewProps)
 	end
@@ -1939,12 +2460,12 @@ for index, themeId in ipairs(ThemeOrder) do
 	end)
 end
 
-createSectionLabel(customScroll, "SizeTitle", 10)
+createSectionLabel(customScroll, "SizeTitle", 20)
 
 local sizeChips = {}
 local sizeCard = registerSurface(create("Frame", {
 	Name = "SizeCard",
-	LayoutOrder = 11,
+	LayoutOrder = 21,
 	Size = UDim2.new(1, 0, 0, 62),
 	BackgroundColor3 = R("Card"),
 	BorderSizePixel = 0,
@@ -2156,7 +2677,7 @@ local function createTab(id: string, textKey: string, iconText: string, order: n
 	local button = create("TextButton", {
 		Name = id,
 		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, 42),
+		Size = UDim2.new(1, 0, 0, 38),
 		BackgroundColor3 = Theme.CardHover,
 		BackgroundTransparency = 1,
 		AutoButtonColor = false,
@@ -2168,7 +2689,7 @@ local function createTab(id: string, textKey: string, iconText: string, order: n
 	local indicator = create("Frame", {
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 0, 0.5, 0),
-		Size = UDim2.fromOffset(3, 20),
+		Size = UDim2.fromOffset(3, 18),
 		BackgroundColor3 = Theme.Accent,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -2178,7 +2699,7 @@ local function createTab(id: string, textKey: string, iconText: string, order: n
 	local badge = create("Frame", {
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 14, 0.5, 0),
-		Size = UDim2.fromOffset(24, 24),
+		Size = UDim2.fromOffset(22, 22),
 		BackgroundColor3 = Theme.Accent,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -2196,8 +2717,8 @@ local function createTab(id: string, textKey: string, iconText: string, order: n
 	})
 
 	local label = create("TextLabel", {
-		Position = UDim2.fromOffset(48, 0),
-		Size = UDim2.new(1, -54, 1, 0),
+		Position = UDim2.fromOffset(46, 0),
+		Size = UDim2.new(1, -52, 1, 0),
 		BackgroundTransparency = 1,
 		Font = Enum.Font.GothamMedium,
 		TextSize = 13,
@@ -2233,10 +2754,11 @@ local function createTab(id: string, textKey: string, iconText: string, order: n
 	end)
 end
 
-createTab("paid", "PaidScripts", "$", 1, paidPage)
-createTab("free", "FreeScripts", "F", 2, freePage)
-createTab("custom", "CustomUI", "C", 3, customPage)
-createTab("credits", "Credits", "H", 4, creditsPage)
+for index, info in ipairs(Games) do
+	createTab(info.Id, info.TabKey, info.Icon, index, gamePages[info.Id])
+end
+createTab("custom", "CustomUI", "C", #Games + 1, customPage)
+createTab("credits", "Credits", "H", #Games + 2, creditsPage)
 
 --------------------------------------------------------------------
 -- FUNÇÕES DE IDIOMA, TEMA E TAMANHO
@@ -2403,6 +2925,7 @@ local function destroyHub()
 		loop:Cancel()
 	end
 	table.clear(loopTweens)
+	table.clear(halloweenLoops)
 	for _, connection in ipairs(connections) do
 		connection:Disconnect()
 	end
@@ -2817,8 +3340,7 @@ windowScale.Scale = baseScale * 0.88
 
 setLanguage(currentLanguage, true)
 setTheme("premium", true)
-setCategory(Categories[1].Id)
-selectTab("paid")
+selectTab("steal")
 
 -- O hub fica escondido enquanto a intro toca
 gui.Enabled = false
@@ -2838,7 +3360,7 @@ gui.Enabled = true
 
 opened = true
 tween(windowScale, 0.4, { Scale = baseScale }, Enum.EasingStyle.Back)
-tween(window, 0.3, { GroupTransparency = 1 - 1 })
+tween(window, 0.3, { GroupTransparency = 0 })
 
 task.delay(0.5, function()
 	if gui.Parent then
